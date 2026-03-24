@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Atlas – Preschool Management</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sw:230px;--hh:56px;
+  --bg:#f4f4f4;--sur:#fff;--bdr:#e4e4e4;--bdrl:#f0f0f0;
+  --t1:#111;--t2:#555;--t3:#888;--t4:#bbb;
+  --r:8px;--rsm:5px;--rlg:12px;
+  --shadow:0 2px 16px rgba(0,0,0,.09);--shadow-sm:0 1px 4px rgba(0,0,0,.06);
+  --f:'DM Sans',system-ui,sans-serif;
+  --ok-bg:#edfaed;--ok-c:#1a7a1a;--ok-b:#b5dcb5;
+  --warn-bg:#fffbee;--warn-c:#8a6200;--warn-b:#e8d89a;
+  --err-bg:#fff0f0;--err-c:#c0392b;--err-b:#f5c6c6;
+  --info-bg:#eef4ff;--info-c:#2244aa;--info-b:#c0ccee;
+}
+body{font-family:var(--f);background:var(--bg);color:var(--t1);font-size:14px;line-height:1.5;overflow-x:hidden}
+button{font-family:var(--f);cursor:pointer;border:none;background:none;outline:none}
+input,select,textarea{font-family:var(--f);outline:none}
+a{text-decoration:none;color:inherit}
+::placeholder{color:var(--t4)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px}
+
+/* ── LAYOUT ─────────────────────────────── */
+#app{display:flex;flex-direction:column;min-height:100vh}
+.app-body{display:flex;flex:1;height:calc(100vh - var(--hh));overflow:hidden}
+.sidebar{width:var(--sw);flex-shrink:0;background:var(--sur);border-right:1px solid var(--bdr);overflow-y:auto;padding:8px 10px 20px;display:flex;flex-direction:column;transition:transform .25s;z-index:200}
+.sidebar::-webkit-scrollbar{width:0}
+.main{flex:1;overflow-y:auto;padding:24px 28px 64px;background:var(--bg)}
+.main::-webkit-scrollbar{width:4px}
+
+/* ── HEADER ─────────────────────────────── */
+.hdr{height:var(--hh);background:var(--sur);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 18px;gap:12px;position:sticky;top:0;z-index:300}
+.logo{font-size:18px;font-weight:700;letter-spacing:-.5px;cursor:pointer;flex-shrink:0;white-space:nowrap}
+.hbtn{width:34px;height:34px;border-radius:var(--rsm);display:none;align-items:center;justify-content:center;color:var(--t2);flex-shrink:0}
+.hbtn:hover{background:#f5f5f5}
+.hsearch{flex:1;max-width:360px;position:relative}
+.hsearch input{width:100%;height:34px;border:1px solid var(--bdr);border-radius:100px;background:#fafafa;padding:0 14px 0 35px;font-size:13px;color:var(--t1);transition:border-color .15s}
+.hsearch input:focus{border-color:#999;background:#fff}
+.hsearch .si{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--t4);pointer-events:none}
+.sdrop{position:absolute;top:calc(100%+6px);left:0;right:0;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--shadow);z-index:500;overflow:hidden;display:none}
+.sdrop.open{display:block}
+.sres{padding:9px 13px;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px}
+.sres:hover{background:#f5f5f5}
+.sres-type{font-size:10px;color:var(--t3);background:#f0f0f0;padding:1px 6px;border-radius:100px;margin-left:auto;white-space:nowrap}
+.hright{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+/* ── NOTIFICATION ────────────────────────── */
+.nbtn{position:relative;width:34px;height:34px;border-radius:50%;background:#f5f5f5;border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;color:var(--t2);cursor:pointer}
+.nbtn:hover{background:#eee}
+.ndot{position:absolute;top:4px;right:4px;min-width:16px;height:16px;background:#e74c3c;border-radius:100px;font-size:9px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;padding:0 3px;border:1.5px solid #fff}
+.npanel{position:absolute;top:calc(100%+8px);right:0;width:340px;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--shadow);z-index:600;display:none;animation:dropIn .15s ease;overflow:hidden}
+.npanel.open{display:block}
+.nphdr{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--bdr)}
+.nplist{max-height:360px;overflow-y:auto}
+.npi{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid var(--bdrl);cursor:pointer}
+.npi:hover{background:#fafafa}
+.npi.unread{background:#f8faff}
+.npi-icon{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.npi-body{flex:1}
+.npi-text{font-size:12.5px;color:var(--t2);line-height:1.4}
+.npi-text strong{color:var(--t1)}
+.npi-time{font-size:11px;color:var(--t4);margin-top:1px}
+.npi-dot{width:7px;height:7px;background:#3a7bff;border-radius:50%;flex-shrink:0;margin-top:4px}
+.npftr{padding:10px 14px;border-top:1px solid var(--bdr);text-align:center}
+.npftr a{font-size:12.5px;color:var(--t3);cursor:pointer}
+.npftr a:hover{color:var(--t1)}
+
+/* ── PROFILE PILL ────────────────────────── */
+.ppill{display:flex;align-items:center;gap:7px;padding:3px 10px 3px 4px;border:1px solid var(--bdr);border-radius:100px;cursor:pointer;background:#fafafa;user-select:none}
+.ppill:hover{background:#f0f0f0}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.av-xs{width:24px;height:24px;font-size:9px}
+.av-sm{width:28px;height:28px;font-size:10px}
+.av-md{width:36px;height:36px;font-size:13px}
+.av-lg{width:48px;height:48px;font-size:15px}
+.av-xl{width:60px;height:60px;font-size:18px}
+.av-dk{background:#111;color:#fff}
+.av-gr{background:#e0e0e0;color:#555}
+.av-bl{background:#dde8ff;color:#2244aa}
+.av-gn{background:#ddf5dd;color:#1a7a1a}
+.pname{font-size:13px;font-weight:500;line-height:1.2}
+.prole{font-size:10px;color:var(--t3);line-height:1.2}
+
+/* ── DROPDOWN ────────────────────────────── */
+.dwrap{position:relative}
+.drop{position:absolute;top:calc(100%+8px);right:0;min-width:210px;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--shadow);z-index:600;overflow:hidden;display:none;animation:dropIn .15s ease}
+.drop.open{display:block}
+@keyframes dropIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.ddhdr{padding:12px 14px;border-bottom:1px solid var(--bdrl)}
+.ddi{display:flex;align-items:center;gap:9px;padding:8px 14px;font-size:13px;color:var(--t2);cursor:pointer}
+.ddi:hover{background:#f5f5f5;color:var(--t1)}
+.ddi.red{color:var(--err-c)}
+.ddi.red:hover{background:var(--err-bg)}
+.ddiv{height:1px;background:var(--bdrl);margin:3px 0}
+
+/* ── SIDEBAR ─────────────────────────────── */
+.sover{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:190}
+.sover.open{display:block}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--rsm);cursor:pointer;color:var(--t2);font-size:13.5px;font-weight:400;transition:background .12s,color .12s;user-select:none;position:relative}
+.nav-item:hover{background:#f5f5f5;color:var(--t1)}
+.nav-item.active{background:#111;color:#fff;font-weight:500}
+.nav-item.active svg{color:#fff!important}
+.nav-item svg{color:var(--t3);flex-shrink:0}
+.nav-badge{margin-left:auto;background:rgba(0,0,0,.08);color:var(--t2);font-size:10px;font-weight:700;padding:1px 6px;border-radius:100px}
+.nav-item.active .nav-badge{background:rgba(255,255,255,.2);color:#fff}
+.nav-sec{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--t4);padding:10px 10px 4px}
+
+/* ── BOTTOM NAV ──────────────────────────── */
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--sur);border-top:1px solid var(--bdr);z-index:200;padding:4px 0 env(safe-area-inset-bottom)}
+.bni{display:flex}
+.bni-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 4px;font-size:10px;color:var(--t3);cursor:pointer}
+.bni-item.active{color:var(--t1)}
+
+/* ── CARDS ───────────────────────────────── */
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:18px 20px}
+.card-sm{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rsm);padding:12px 14px}
+
+/* ── METRIC CARDS ────────────────────────── */
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.mc{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:16px 18px;position:relative;cursor:pointer;transition:box-shadow .15s}
+.mc:hover{box-shadow:var(--shadow-sm)}
+.mc-icon{position:absolute;top:15px;right:15px;color:#ddd}
+.mc-lbl{font-size:12.5px;color:var(--t3);margin-bottom:6px}
+.mc-val{font-size:32px;font-weight:700;line-height:1;letter-spacing:-1px;margin-bottom:5px}
+.mc-sub{font-size:12px;color:var(--t3)}
+.mc-trend{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:500;padding:2px 7px;border-radius:100px;margin-top:4px}
+.mc-trend.up{background:var(--ok-bg);color:var(--ok-c)}
+.mc-trend.dn{background:var(--err-bg);color:var(--err-c)}
+
+/* ── PAGE ────────────────────────────────── */
+.phdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px}
+.ptitle{font-size:21px;font-weight:700;letter-spacing:-.4px}
+.psub{font-size:13px;color:var(--t3);margin-top:2px}
+.stitle{font-size:14px;font-weight:600}
+.srow{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bc{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--t3);margin-bottom:14px;flex-wrap:wrap}
+.bc a{cursor:pointer;color:var(--t3)}
+.bc a:hover{color:var(--t1);text-decoration:underline}
+
+/* ── GRID LAYOUTS ────────────────────────── */
+.g2{display:grid;grid-template-columns:1fr 320px;gap:16px}
+.g2e{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* ── BUTTONS ─────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--rsm);font-size:13px;font-weight:500;transition:background .12s;white-space:nowrap;cursor:pointer;border:1px solid transparent}
+.btn-p{background:#111;color:#fff;border-color:#111}
+.btn-p:hover{background:#333}
+.btn-s{background:var(--sur);color:var(--t1);border-color:var(--bdr)}
+.btn-s:hover{background:#f5f5f5}
+.btn-g{background:transparent;color:var(--t2);border-color:var(--bdr)}
+.btn-g:hover{background:#f5f5f5}
+.btn-d{background:var(--err-bg);color:var(--err-c);border-color:var(--err-b)}
+.btn-d:hover{background:#ffe0e0}
+.btn-ok{background:var(--ok-bg);color:var(--ok-c);border-color:var(--ok-b)}
+.btn-ok:hover{background:#dff0df}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-xs{padding:3px 9px;font-size:11px;font-weight:600;border-radius:100px}
+.brow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+
+/* ── ICON BUTTONS (actions) ──────────────── */
+.ib{width:30px;height:30px;border-radius:var(--rsm);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--bdr);background:var(--sur);color:var(--t3);position:relative;flex-shrink:0;transition:background .12s,color .12s}
+.ib:hover{background:#f5f5f5;color:var(--t1)}
+.ib.red:hover{background:var(--err-bg);color:var(--err-c);border-color:var(--err-b)}
+.ib:hover .tip,.ib.red:hover .tip{opacity:1;visibility:visible;transform:translateY(0)}
+.tip{position:absolute;bottom:calc(100%+6px);left:50%;transform:translateX(-50%) translateY(4px);background:#111;color:#fff;font-size:11px;white-space:nowrap;padding:3px 8px;border-radius:4px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s,transform .15s;z-index:100}
+.tip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:4px solid transparent;border-top-color:#111}
+
+/* ── BADGES ──────────────────────────────── */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-dk{background:#111;color:#fff}
+.b-ok{background:var(--ok-bg);color:var(--ok-c);border:1px solid var(--ok-b)}
+.b-err{background:var(--err-bg);color:var(--err-c);border:1px solid var(--err-b)}
+.b-warn{background:var(--warn-bg);color:var(--warn-c);border:1px solid var(--warn-b)}
+.b-info{background:var(--info-bg);color:var(--info-c);border:1px solid var(--info-b)}
+.b-neu{background:#f0f0f0;color:var(--t2);border:1px solid var(--bdr)}
+.b-out{background:transparent;color:var(--t3);border:1px solid #ccc}
+
+/* ── TABLES ──────────────────────────────── */
+.twrap{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+.ttbar{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--bdr);flex-wrap:wrap}
+.tsr{position:relative}
+.tsr svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--t4);pointer-events:none}
+.tsr input{height:30px;border:1px solid var(--bdr);border-radius:100px;background:#fafafa;padding:0 12px 0 29px;font-size:12.5px;min-width:180px;color:var(--t1)}
+.tsr input:focus{border-color:#999}
+.sel{height:30px;border:1px solid var(--bdr);border-radius:var(--rsm);background:#fafafa;padding:0 10px;font-size:12.5px;color:var(--t2)}
+.chip{height:28px;background:#fafafa;border:1px solid var(--bdr);border-radius:100px;padding:0 11px;font-size:12px;color:var(--t2);cursor:pointer}
+.chip:hover{background:#f0f0f0}
+.chip.on{background:#111;color:#fff;border-color:#111}
+.tsp{flex:1}
+table{width:100%;border-collapse:collapse}
+thead{background:#fafafa}
+th{padding:9px 13px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--t3);border-bottom:1px solid var(--bdr);white-space:nowrap}
+td{padding:10px 13px;font-size:13px;color:var(--t2);border-bottom:1px solid var(--bdrl);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#fafafa}
+.tdn{font-weight:600;color:var(--t1);font-size:13px}
+.tds{font-size:11.5px;color:var(--t3);margin-top:1px}
+.prow{display:flex;align-items:center;gap:9px}
+.tfoot{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#fafafa;border-top:1px solid var(--bdr);flex-wrap:wrap;gap:8px}
+.pgs{display:flex;gap:3px}
+.pg{width:28px;height:28px;border-radius:5px;border:1px solid var(--bdr);background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;cursor:pointer;color:var(--t2)}
+.pg.on{background:#111;color:#fff;border-color:#111}
+.pg:hover:not(.on){background:#f5f5f5}
+.pg.w{width:auto;padding:0 9px}
+
+/* ── FORM FIELDS ──────────────────────────── */
+.fg{display:grid;gap:12px;margin-bottom:14px}
+.fg2{grid-template-columns:1fr 1fr}
+.fg3{grid-template-columns:1fr 1fr 1fr}
+.fl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--t3);margin-bottom:4px}
+.fv{font-size:13.5px;color:var(--t1);padding:8px 11px;background:#f9f9f9;border:1px solid var(--bdr);border-radius:var(--rsm)}
+.fi{width:100%;height:36px;border:1px solid var(--bdr);border-radius:var(--rsm);background:#fafafa;padding:0 11px;font-size:13px;color:var(--t1)}
+.fi:focus{border-color:#888;background:#fff}
+.fta{width:100%;border:1px solid var(--bdr);border-radius:var(--rsm);background:#fafafa;padding:9px 11px;font-size:13px;color:var(--t1);resize:vertical}
+.fta:focus{border-color:#888}
+.fsel{width:100%;height:36px;border:1px solid var(--bdr);border-radius:var(--rsm);background:#fafafa;padding:0 11px;font-size:13px;color:var(--t1)}
+.form-section-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--t3);padding:12px 0 6px;border-top:1px solid var(--bdrl);margin-top:4px}
+.form-section-title:first-child{border-top:none;padding-top:0}
+
+/* ── TABS ─────────────────────────────────── */
+.tbar{display:flex;border-bottom:1px solid var(--bdr);margin-bottom:18px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbar::-webkit-scrollbar{display:none}
+.tab{padding:10px 16px;font-size:13px;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .12s}
+.tab:hover{color:var(--t2)}
+.tab.on{color:var(--t1);font-weight:500;border-bottom-color:var(--t1)}
+.tpane{display:none}
+.tpane.on{display:block}
+
+/* ── TOGGLE ──────────────────────────────── */
+.tog{width:36px;height:20px;background:#ddd;border-radius:100px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on{background:#111}
+.tog.on::after{left:18px}
+
+/* ── PROGRESS ────────────────────────────── */
+.prow2{display:flex;align-items:center;gap:9px;margin-bottom:7px;font-size:12.5px}
+.plbl{width:88px;color:var(--t2)}
+.pbar{flex:1;height:6px;background:#eee;border-radius:100px;overflow:hidden}
+.pfil{height:100%;background:#111;border-radius:100px}
+.pval{width:34px;text-align:right;color:var(--t2);font-weight:500}
+
+/* ── STAT ROW ────────────────────────────── */
+.strow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--bdrl);font-size:13px}
+.strow:last-child{border-bottom:none}
+.stval{font-weight:600;color:var(--t1)}
+
+/* ── ALERTS ──────────────────────────────── */
+.arow{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--bdrl)}
+.arow:last-child{border-bottom:none;padding-bottom:0}
+.arow:first-child{padding-top:0}
+.atxt{font-size:13px;font-weight:500}
+.atm{font-size:11.5px;color:var(--t3);margin-top:1px}
+
+/* ── FEED ────────────────────────────────── */
+.fitem{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--bdrl)}
+.fitem:last-child{border-bottom:none;padding-bottom:0}
+.fthumb{width:50px;height:50px;background:#eee;border-radius:var(--rsm);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+.fname{font-size:13.5px;font-weight:600;color:var(--t1)}
+.fmeta{font-size:12px;color:var(--t3);margin-top:2px}
+.fex{font-size:12.5px;color:var(--t2);margin-top:4px;line-height:1.5}
+
+/* ── DRIVER CARD ─────────────────────────── */
+.drc{display:flex;align-items:center;gap:11px;padding:12px;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rsm);margin-bottom:8px}
+
+/* ── INSTALLMENT CHIP ─────────────────────── */
+.inst-chip{display:inline-block;padding:4px 10px;border-radius:100px;font-size:12px;font-weight:600;cursor:pointer;transition:box-shadow .15s}
+.inst-paid{background:var(--ok-bg);color:var(--ok-c);border:1px solid var(--ok-b)}
+.inst-paid:hover{box-shadow:0 0 0 3px rgba(26,122,26,.15)}
+.inst-pending{background:var(--warn-bg);color:var(--warn-c);border:1px solid var(--warn-b)}
+.inst-overdue{background:var(--err-bg);color:var(--err-c);border:1px solid var(--err-b)}
+.inst-date{font-size:10.5px;color:var(--t3);margin-top:2px;display:block}
+
+/* ── MAP PLACEHOLDER ─────────────────────── */
+.mph{background:#f5f5f5;border:1px dashed var(--bdr);border-radius:var(--rsm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--t3);font-size:12.5px;text-align:center}
+
+/* ── MODAL ───────────────────────────────── */
+.mover{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:800;display:none;align-items:center;justify-content:center;padding:20px}
+.mover.open{display:flex}
+.modal{background:var(--sur);border-radius:var(--rlg);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.18);animation:mIn .2s ease}
+.modal-lg{max-width:700px}
+.modal-xl{max-width:860px}
+.modal-sm{max-width:440px}
+@keyframes mIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.mhdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--bdr)}
+.mtitle{font-size:15px;font-weight:700}
+.mbody{padding:20px}
+.mftr{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--bdr)}
+.cbtn{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t3)}
+.cbtn:hover{background:#f0f0f0;color:var(--t1)}
+
+/* ── RECEIPT ─────────────────────────────── */
+.rcpt-header{text-align:center;padding-bottom:16px;border-bottom:1px dashed var(--bdr);margin-bottom:14px}
+.rcpt-logo{font-size:20px;font-weight:800;letter-spacing:-.5px}
+.rcpt-title{font-size:12px;color:var(--t3);margin-top:2px}
+.rcpt-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--bdrl)}
+.rcpt-row:last-child{border-bottom:none}
+.rcpt-total{display:flex;justify-content:space-between;font-size:14px;font-weight:700;padding:10px 0;border-top:2px solid var(--t1);margin-top:8px}
+.rcpt-section{margin:12px 0 6px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--t3)}
+
+/* ── TIMETABLE ───────────────────────────── */
+/* Day on left, Time on top — transposed */
+.timetable{width:100%;border-collapse:collapse;font-size:12.5px}
+.timetable th,.timetable td{border:1px solid var(--bdr);padding:0}
+.timetable thead th{background:#f9f9f9;padding:8px 10px;text-align:center;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--t3);white-space:nowrap}
+.timetable thead th:first-child{background:#f4f4f4;min-width:90px}
+.timetable tbody td:first-child{background:#f9f9f9;padding:10px;font-size:12px;font-weight:600;color:var(--t2);text-align:center;white-space:nowrap}
+.tt-cell{padding:8px 10px;min-height:60px;display:flex;flex-direction:column;justify-content:space-between;min-width:120px}
+.tt-subj{font-size:12.5px;font-weight:500;color:var(--t1)}
+.tt-tchr{font-size:10px;color:var(--t3);text-align:right;margin-top:auto;padding-top:6px}
+.tt-break{background:#f9f9f9;text-align:center;padding:8px;color:var(--t3);font-size:12px;font-style:italic}
+
+/* ── SETTINGS ────────────────────────────── */
+.srow2{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--bdrl)}
+.srow2:last-child{border-bottom:none}
+.slbl{font-size:13.5px;font-weight:500}
+.ssub{font-size:12px;color:var(--t3);margin-top:1px}
+
+/* ── EMPTY STATE ─────────────────────────── */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 20px;text-align:center}
+.empty-icon{width:56px;height:56px;background:#f0f0f0;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:#bbb}
+.empty-title{font-size:15px;font-weight:600;margin-bottom:5px}
+.empty-desc{font-size:13px;color:var(--t3);max-width:300px;line-height:1.6;margin-bottom:18px}
+
+/* ── PROFILE PAGE ────────────────────────── */
+.pbanner{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:20px;display:flex;align-items:center;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+.pinfo{flex:1;min-width:200px}
+.pname2{font-size:17px;font-weight:700}
+.pmeta{font-size:12.5px;color:var(--t3);margin-top:3px}
+.pbadges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+
+/* ── QUICK ACTIONS ───────────────────────── */
+.qa{display:flex;align-items:center;gap:10px;padding:10px 13px;background:#f8f8f8;border:1px solid var(--bdr);border-radius:var(--rsm);cursor:pointer;font-size:13.5px;font-weight:500;transition:background .12s;margin-bottom:7px}
+.qa:last-child{margin-bottom:0}
+.qa:hover{background:#f0f0f0}
+.qa svg{color:var(--t3)}
+
+/* ── SCHED ───────────────────────────────── */
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.scol{padding:4px 0}
+.scol+.scol{padding-left:20px;border-left:1px solid var(--bdrl)}
+.sper{font-size:11.5px;color:var(--t3);margin-bottom:5px}
+.sitm{font-size:13px;font-weight:500;margin-bottom:3px}
+
+/* ── REPORTS DATE SELECT ─────────────────── */
+.rds{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:22px;text-align:center;max-width:480px;margin:0 auto 24px}
+.rds-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.rds-sub{font-size:13px;color:var(--t3);margin-bottom:18px}
+
+/* ── STATUS INDICATOR ────────────────────── */
+.status-info{display:inline-flex;align-items:center;gap:5px;cursor:help}
+.status-info .tip{bottom:auto;top:calc(100%+6px)}
+.status-info .tip::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#111}
+
+/* ── ROLE BADGE ──────────────────────────── */
+.rbadge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:600}
+.r-adm{background:#111;color:#fff}
+.r-acc{background:var(--info-bg);color:var(--info-c);border:1px solid var(--info-b)}
+.r-tch{background:var(--ok-bg);color:var(--ok-c);border:1px solid var(--ok-b)}
+
+/* ── TOAST ───────────────────────────────── */
+#tc{position:fixed;bottom:18px;right:18px;z-index:2000;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:9px;padding:11px 15px;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--shadow);font-size:13px;max-width:300px;animation:toastIn .25s ease;pointer-events:all}
+.toast.ok{border-left:3px solid var(--ok-c)}
+.toast.err{border-left:3px solid var(--err-c)}
+.toast.inf{border-left:3px solid var(--info-c)}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(16px)}}
+
+/* ── ARCHIVE BANNER ──────────────────────── */
+.archive-banner{background:var(--warn-bg);border:1px solid var(--warn-b);border-radius:var(--r);padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--warn-c);margin-bottom:16px}
+
+/* ── RESPONSIVE ──────────────────────────── */
+@media(max-width:900px){
+  .sidebar{position:fixed;top:var(--hh);bottom:0;left:0;transform:translateX(-100%);z-index:200}
+  .sidebar.open{transform:translateX(0)}
+  .sover.open{display:block}
+  .hbtn{display:flex}
+  .main{padding:16px 16px 72px}
+  .mgrid{grid-template-columns:repeat(2,1fr)}
+  .g2,.g2e{grid-template-columns:1fr}
+  .g3,.g4{grid-template-columns:repeat(2,1fr)}
+  .fg2,.fg3{grid-template-columns:1fr}
+  .bnav{display:block}
+  .sgrid{grid-template-columns:1fr}
+  .scol+.scol{padding-left:0;border-left:none;border-top:1px solid var(--bdrl);padding-top:10px;margin-top:10px}
+}
+@media(max-width:520px){
+  .mgrid{grid-template-columns:1fr 1fr}
+  .g3,.g4{grid-template-columns:1fr}
+  .hsearch{display:none}
+  .ppill .pname,.ppill .prole,.ppill .chevron{display:none}
+  .ppill{padding:3px}
+  .ptitle{font-size:18px}
+}
+hr{border:none;border-top:1px solid var(--bdrl);margin:14px 0}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HEADER -->
+<header class="hdr">
+  <button class="hbtn" onclick="toggleSB()">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="logo" onclick="nav('dashboard')">Atlas</div>
+  <div class="hsearch dwrap">
+    <svg class="si" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+    <input id="si" type="text" placeholder="Search students, teachers, classes..." oninput="onSearch(this.value)" onfocus="this.value.length>1&&openSD()" onblur="setTimeout(closeSD,200)">
+    <div class="sdrop" id="sd"></div>
+  </div>
+  <div class="hright">
+    <div class="dwrap">
+      <div class="nbtn" onclick="togDrop('np')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <div class="ndot" id="nc">3</div>
+      </div>
+      <div class="npanel drop" id="np">
+        <div class="nphdr"><span style="font-size:14px;font-weight:600">Notifications</span>
+          <div style="display:flex;gap:8px;align-items:center"><a style="font-size:12px;color:var(--t3);cursor:pointer" onclick="markAllRead()">Mark all read</a>
+            <div class="cbtn" onclick="closeAllDrops()"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+          </div>
+        </div>
+        <div class="nplist" id="nl"></div>
+        <div class="npftr"><a onclick="nav('notifications');closeAllDrops()">View all notifications</a></div>
+      </div>
+    </div>
+    <div class="dwrap">
+      <div class="ppill" onclick="togDrop('pm')">
+        <div class="av av-sm av-dk" id="ha">AD</div>
+        <div style="display:flex;flex-direction:column;line-height:1.2"><span class="pname" id="hn">Admin</span><span class="prole" id="hr">Administrator</span></div>
+        <svg class="chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="drop" id="pm">
+        <div class="ddhdr">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="av av-md av-dk" id="da">AD</div>
+            <div><div style="font-size:13.5px;font-weight:600" id="dn">Admin User</div><div style="font-size:12px;color:var(--t3)" id="de">admin@atlas.edu.in</div><div style="margin-top:4px" id="drb"><span class="rbadge r-adm">Administrator</span></div></div>
+          </div>
+        </div>
+        <div class="ddi" onclick="nav('my-profile');closeAllDrops()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>My Profile</div>
+        <div class="ddi" onclick="nav('account-settings');closeAllDrops()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Account Settings</div>
+        <div class="ddi" onclick="nav('settings');closeAllDrops()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><line x1="8" y1="2" x2="8" y2="22"/></svg>School Settings</div>
+        <div class="ddiv"></div>
+        <div class="ddi" onclick="openRoleSwitch()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>Switch Role</div>
+        <div class="ddiv"></div>
+        <div class="ddi red" onclick="confirmLogout()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="sover" id="so" onclick="closeSB()"></div>
+<div class="app-body">
+<nav class="sidebar" id="sb"><div id="sbnav"></div></nav>
+<main class="main" id="mc"><div id="pc"></div></main>
+</div>
+
+<div class="bnav"><div class="bni" id="bni"></div></div>
+</div>
+
+<!-- ── MODALS ─────────────────────────────── -->
+
+<!-- Role Switch -->
+<div class="mover" id="mRole">
+  <div class="modal modal-sm">
+    <div class="mhdr"><div class="mtitle">Switch Role</div><div class="cbtn" onclick="closeM('mRole')"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div></div>
+    <div class="mbody" id="mRoleBody"></div>
+  </div>
+</div>
+
+<!-- Logout -->
+<div class="mover" id="mLogout">
+  <div class="modal modal-sm">
+    <div class="mhdr"><div class="mtitle">Sign Out</div><div class="cbtn" onclick="closeM('mLogout')"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div></div>
+    <div class="mbody"><p style="font-size:14px;color:var(--t2)">Are you sure you want to sign out of Atlas?</p></div>
+    <div class="mftr"><button class="btn btn-s btn-sm" onclick="closeM('mLogout')">Cancel</button><button class="btn btn-d btn-sm" onclick="doLogout()">Sign Out</button></div>
+  </div>
+</div>
+
+<!-- Add Student -->
+<div class="mover" id="mAddStudent">
+  <div class="modal modal-xl">
+    <div class="mhdr"><div class="mtitle">Enrol New Student</div><div class="cbtn" onclick="closeM('mAddStudent')"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div></div>
+    <div class="mbody">
+      <!-- Basic Info -->
+      <div class="form-section-title">Student Information</div>
+      <div class="fg fg2">
+        <div><div class="fl">First Name *</div><input class="fi" placeholder="e.g. Arjun"></div>
+        <div><div class="fl">Last Name *</div><input class="fi" placeholder="e.g. Mehta"></div>
+        <div><div class="fl">Date of Birth *</div><input class="fi" type="date"></div>
+        <div><div class="fl">Gender *</div><select class="fsel"><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div><div class="fl">Class / Section *</div><select class="fsel"><option>Nursery A</option><option>Nursery B</option><option>Playgroup</option><option>Junior KG</option><option>Senior KG</option></select></div>
+        <div><div class="fl">Blood Group</div><select class="fsel"><option value="">Select</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>O+</option><option>O−</option><option>AB+</option><option>AB−</option></select></div>
+        <div><div class="fl">Nationality</div><input class="fi" value="Indian"></div>
+        <div><div class="fl">Admission Date</div><input class="fi" type="date"></div>
+      </div>
+      <div><div class="fl">Home Address</div><textarea class="fta" rows="2" placeholder="Full address including city and PIN"></textarea></div>
+
+      <!-- Father -->
+      <div class="form-section-title">Father's Details</div>
+      <div class="fg fg2">
+        <div><div class="fl">Father's Full Name *</div><input class="fi" placeholder="Father's name"></div>
+        <div><div class="fl">Father's Mobile *</div><input class="fi" type="tel" placeholder="+91 XXXXX XXXXX"></div>
+        <div><div class="fl">Father's Email</div><input class="fi" type="email" placeholder="father@email.com"></div>
+        <div><div class="fl">Occupation</div><input class="fi" placeholder="e.g. Engineer"></div>
+      </div>
+
+      <!-- Mother -->
+      <div class="form-section-title">Mother's Details</div>
+      <div class="fg fg2">
+        <div><div class="fl">Mother's Full Name *</div><input class="fi" placeholder="Mother's name"></div>
+        <div><div class="fl">Mother's Mobile *</div><input class="fi" type="tel" placeholder="+91 XXXXX XXXXX"></div>
+        <div><div class="fl">Mother's Email</div><input class="fi" type="email" placeholder="mother@email.com"></div>
+        <div><div class="fl">Occupation</div><input class="fi" placeholder="e.g. Teacher"></div>
+      </div>
+
+      <!-- Emergency -->
+      <div class="form-section-title">Emergency Contact</div>
+      <div class="fg fg2">
+        <div><div class="fl">Emergency Contact Name</div><input class="fi" placeholder="Name (if different from parents)"></div>
+        <div><div class="fl">Emergency Mobile</div><input class="fi" type="tel" placeholder="+91 XXXXX XXXXX"></div>
+        <div><div class="fl">Relationship</div><select class="fsel"><option>Father</option><option>Mother</option><option>Grandparent</option><option>Uncle/Aunt</option><option>Other</option></select></div>
+      </div>
+
+      <!-- Medical -->
+      <div class="form-section-title">Medical & Health Information</div>
+      <div class="fg fg2">
+        <div><div class="fl">Doctor's Name</div><input class="fi" placeholder="Family / paediatrician name"></div>
+        <div><div class="fl">Doctor's Phone</div><input class="fi" type="tel" placeholder="+91 XXXXX XXXXX"></div>
+        <div><div class="fl">Hospital / Clinic</div><input class="fi" placeholder="Preferred hospital or clinic"></div>
+        <div><div class="fl">Medical Insurance No.</div><input class="fi" placeholder="Policy number (optional)"></div>
+      </div>
+      <div class="fg fg2">
+        <div>
+          <div class="fl">Known Allergies</div>
+          <textarea class="fta" rows="2" placeholder="e.g. Peanuts, Dust, Penicillin — write None if no allergies"></textarea>
+        </div>
+        <div>
+          <div class="fl">Existing Health Conditions</div>
+          <textarea class="fta" rows="2" placeholder="e.g. Asthma, Diabetes — write None if none"></textarea>
+        </div>
+        <div>
+          <div class="fl">Current Medications</div>
+          <textarea class="fta" rows="2" placeholder="List any medications with dosage"></textarea>
+        </div>
+        <div>
+          <div class="fl">Dietary Restrictions / Food Preferences</div>
+          <textarea class="fta" rows="2" placeholder="e.g. Vegetarian, No eggs, No nuts"></textarea>
+        </div>
+      </div>
+      <div><div class="fl">Special Notes for Staff</div><textarea class="fta" rows="2" placeholder="Any other health or care notes the school should know about"></textarea></div>
+
+      <!-- Transport -->
+      <div class="form-section-title">Transport & Other</div>
+      <div class="fg fg2">
+        <div><div class="fl">Transport Required?</div><select class="fsel"><option>Yes – Morning & Afternoon</option><option>Yes – Morning only</option><option>Yes – Afternoon only</option><option>No – Self drop/pickup</option></select></div>
+        <div><div class="fl">Bus Route (if applicable)</div><select class="fsel"><option>Route A – Sector 4</option><option>Route B – HSR Layout</option><option>Route C – Koramangala</option><option>Not applicable</option></select></div>
+        <div><div class="fl">Photo Permission</div><select class="fsel"><option>Granted</option><option>Not granted</option></select></div>
+        <div><div class="fl">Previous School (if any)</div><input class="fi" placeholder="Previous school name"></div>
+      </div>
+    </div>
+    <div class="mftr">
+      <button class="btn btn-s btn-sm" onclick="closeM('mAddStudent')">Cancel</button>
+      <button class="btn btn-p btn-sm" onclick="toast('Student enrolled successfully!','ok');closeM('mAddStudent')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Enrol Student
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Teacher -->
+<div class="mover" id="mAddTeacher">
+  <div class="modal modal-xl">
+    <div class="mhdr"><div class="mtitle">Add New Teacher</div><div class="cbtn" onclick="closeM('mAddTeacher')"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div></div>
+    <div class="mbody">
+      <div class="form-section-title">Personal Information</div>
+      <div class="fg fg2">
+        <div><div class="fl">Full Name *</div><input class="fi" placeholder="Ms. / Mr. Full Name"></div>
+        <div><div class="fl">Date of Birth</div><input class="fi" type="date"></div>
+        <div><div class="fl">Gender</div><select class="fsel"><option>Female</option><option>Male</option><option>Other</option></select></div>
+        <div><div class="fl">Blood Group</div><select class="fsel"><option value="">Select</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>O+</option><option>O−</option><option>AB+</option><option>AB−</option></select></div>
+        <div><div class="fl">Phone *</div><input class="fi" type="tel" placeholder="+91 XXXXX XXXXX"></div>
+        <div><div class="fl">Email *</div><input class="fi" type="email" placeholder="teacher@atlas.edu.in"></div>
+        <div><div class="fl">Emergency Contact</div><input class="fi" placeholder="Name and number"></div>
+        <div><div class="fl">National ID / Aadhaar</div><input class="fi" placeholder="ID number (confidential)"></div>
+      </div>
+      <div><div class="fl">Home Address</div><textarea class="fta" rows="2" placeholder="Full address including city and PIN"></textarea></div>
+
+      <div class="form-section-title">Professional Details</div>
+      <div class="fg fg2">
+        <div><div class="fl">Assign Class *</div><select class="fsel"><option>Nursery A</option><option>Nursery B</option><option>Playgroup</option><option>Junior KG</option><option>Senior KG</option><option>All Classes</option></select></div>
+        <div><div class="fl">Role</div><select class="fsel"><option>Lead Teacher</option><option>Class Teacher</option><option>Subject Teacher</option><option>Teaching Assistant</option></select></div>
+        <div><div class="fl">Subjects / Specialisation</div><input class="fi" placeholder="e.g. General, Music, PE"></div>
+        <div><div class="fl">Highest Qualification</div><input class="fi" placeholder="e.g. B.Ed, M.A. Education"></div>
+        <div><div class="fl">Years of Experience</div><input class="fi" type="number" placeholder="e.g. 5"></div>
+        <div><div class="fl">Joining Date *</div><input class="fi" type="date"></div>
+      </div>
+
+      <div class="form-section-title">Salary & Compensation</div>
+      <div class="fg fg2">
+        <div><div class="fl">Basic Salary (₹/month) *</div><input class="fi" type="number" placeholder="e.g. 45000"></div>
+        <div><div class="fl">HRA (₹/month)</div><input class="fi" type="number" placeholder="e.g. 5000"></div>
+        <div><div class="fl">Conveyance Allowance (₹)</div><input class="fi" type="number" placeholder="e.g. 1500"></div>
+        <div><div class="fl">Other Allowances (₹)</div><input class="fi" type="number" placeholder="e.g. 2000"></div>
+        <div><div class="fl">Annual Bonus (₹)</div><input class="fi" type="number" placeholder="e.g. 30000"></div>
+        <div><div class="fl">Bonus Frequency</div><select class="fsel"><option>Yearly (Diwali / New Year)</option><option>Half-Yearly</option><option>Quarterly</option><option>Performance-based</option><option>None</option></select></div>
+        <div><div class="fl">PF Applicable?</div><select class="fsel"><option>Yes</option><option>No</option></select></div>
+        <div><div class="fl">Bank Account No.</div><input class="fi" placeholder="For salary transfer"></div>
+      </div>
+    </div>
+    <div class="mftr">
+      <button class="btn btn-s btn-sm" onclick="closeM('mAddTeacher')">Cancel</button>
+      <button class="btn btn-p btn-sm" onclick="toast('Teacher added successfully!','ok');closeM('mAddTeacher')">Add Teacher</button>
+    </div>
+  </div>
+</div>
+
+<!-- Announcement Modal -->
+<div class="mover" id="mAnnounce">
+  <div class="modal">
+    <div class="mhdr"><div class="mtitle">Create Announcement</div><div class="cbtn" onclick="closeM('mAnnounce')"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div></div>
+    <div class="mbody">
+      <div style="margin-bottom:11px"><div class="fl">Title</div><input class="fi" placeholder="Announcement title..."></div>
+      <div style="margin-bottom:11px"><div class="fl">Message</div><textarea class="fta" rows="4" placeholder="Write your announcement..."></textarea></div>
+      <div class="fg fg2">
+        <div><div class="fl">Audience</div><select class="fsel"><option>All Classes</option><option>Nursery A</option><option>Nursery B</option><option>Playgroup</option><option>Junior KG</option><option>Senior KG</option></select></div>
+        <div><div class="fl">Publish Date</div><input class="fi" type="date"></div>
+      </div>
+    </div>
+    <div class="mftr">
+      <button class="btn btn-s btn-sm" onclick="closeM('mAnnounce')">Cancel</button>
+      <button class="btn btn-p btn-sm" onclick="toast('Announcement published!','ok');closeM('mAnnounce')">Publish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Receipt Modal -->
+<div class="mover" id="mReceipt">
+  <div class="modal modal-sm">
+    <div class="mhdr"><div class="mtitle">Payment Receipt</div><div class="cbtn" onclick="closeM('mReceipt')"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div></div>
+    <div class="mbody" id="mReceiptBody"></div>
+    <div class="mftr">
+      <button class="btn btn-s btn-sm" onclick="toast('Receipt downloaded as PDF','ok');closeM('mReceipt')">⬇ Download PDF</button>
+      <button class="btn btn-p btn-sm" onclick="toast('Receipt link copied to clipboard','inf');closeM('mReceipt')">↗ Share</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="tc"></div>
+
+<script>
+// ── STATE ──────────────────────────────────
+const ROLES={
+  admin:{name:'Admin User',email:'admin@atlas.edu.in',init:'AD',title:'Administrator',avCls:'av-dk',badge:'<span class="rbadge r-adm">Administrator</span>',nav:['dashboard','students','teachers','classes','attendance','feed','requests','transport','fees','accounts','reports','settings'],label:'Administrator'},
+  accounts:{name:'Accounts Manager',email:'accounts@atlas.edu.in',init:'AC',title:'Accounts Manager',avCls:'av-bl',badge:'<span class="rbadge r-acc">Accounts</span>',nav:['dashboard','fees','accounts','reports'],label:'Accounts'},
+  teacher:{name:'Ms. Priya Nair',email:'priya@atlas.edu.in',init:'PN',title:'Class Teacher',avCls:'av-gn',badge:'<span class="rbadge r-tch">Teacher</span>',nav:['dashboard','students','classes','attendance','feed'],label:'Teacher'}
+};
+let role='admin',page='dashboard';
+let notifs=[
+  {id:1,unread:true,icon:'🔴',text:'<strong>3 parent requests</strong> pending review',time:'10 mins ago',pg:'requests'},
+  {id:2,unread:true,icon:'🟡',text:'<strong>Bus #2 delayed</strong> – 10 minutes on Route B',time:'25 mins ago',pg:'transport'},
+  {id:3,unread:true,icon:'🔵',text:'<strong>Class B attendance</strong> not marked for today',time:'1 hour ago',pg:'attendance'},
+  {id:4,unread:false,icon:'✅',text:'Fee payment received – Arjun Mehta ₹9,200',time:'2 hours ago',pg:'fees'},
+  {id:5,unread:false,icon:'📝',text:'Feed post approved: Annual Day photos',time:'Yesterday',pg:'feed'},
+];
+const SEARCH_DATA=[
+  {type:'Student',name:'Arjun Mehta',sub:'Nursery A',pg:'students'},
+  {type:'Student',name:'Riya Sharma',sub:'Nursery B',pg:'students'},
+  {type:'Student',name:'Vivaan Patel',sub:'Junior KG',pg:'students'},
+  {type:'Teacher',name:'Ms. Priya Nair',sub:'Nursery A',pg:'teachers'},
+  {type:'Teacher',name:'Ms. Kavitha R.',sub:'Nursery B',pg:'teachers'},
+  {type:'Class',name:'Nursery A',sub:'20 students',pg:'classes'},
+  {type:'Page',name:'Attendance',sub:'Mark daily',pg:'attendance'},
+  {type:'Page',name:'Transport',sub:'Buses & drivers',pg:'transport'},
+  {type:'Page',name:'Fees & Payments',sub:'Installments',pg:'fees'},
+  {type:'Page',name:'Accounts',sub:'Finance module',pg:'accounts'},
+  {type:'Page',name:'Reports',sub:'Analytics',pg:'reports'},
+];
+
+// ── NAV ────────────────────────────────────
+const NAV=[
+  {id:'dashboard',lbl:'Dashboard',ico:'grid',bot:true},
+  {id:'students',lbl:'Students',ico:'users',bot:true},
+  {id:'teachers',lbl:'Teachers',ico:'chalkboard'},
+  {id:'classes',lbl:'Classes',ico:'book'},
+  {id:'attendance',lbl:'Attendance',ico:'check',bot:true},
+  {id:'feed',lbl:'Feed Management',ico:'rss'},
+  {id:'requests',lbl:'Requests',ico:'msg',badge:8,bot:true},
+  {id:'transport',lbl:'Transport',ico:'truck'},
+  {id:'fees',lbl:'Fees & Payments',ico:'dollar'},
+  {id:'accounts',lbl:'Accounts',ico:'brief',badge:'NEW'},
+  {id:'reports',lbl:'Reports',ico:'chart'},
+  {id:'settings',lbl:'Settings',ico:'cog'},
+];
+const NAVICONS={
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  users:'<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>',
+  chalkboard:'<rect x="2" y="3" width="20" height="13" rx="1"/><line x1="2" y1="20" x2="22" y2="20"/><line x1="6" y1="16" x2="6" y2="20"/><line x1="18" y1="16" x2="18" y2="20"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>',
+  check:'<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>',
+  rss:'<path d="M4 11a9 9 0 019 9"/><path d="M4 4a16 16 0 0116 16"/><circle cx="5" cy="19" r="1" fill="currentColor"/>',
+  msg:'<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>',
+  truck:'<rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v4H16V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+  dollar:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>',
+  brief:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="16" y2="12"/>',
+  chart:'<line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>',
+  cog:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>',
+  user:'<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  edit:'<path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+  trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/>',
+  dl:'<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  archive:'<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>',
+  map:'<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>',
+  phone:'<path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 11.5 19.79 19.79 0 01.13 2.84a2 2 0 011.99-2.18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 8.09A16 16 0 0015.91 17l.5-.5a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>',
+};
+function I(k,s=16){return`<svg width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">${NAVICONS[k]||''}</svg>`}
+
+// ── BUILD UI ───────────────────────────────
+function buildSB(){
+  const r=ROLES[role];
+  const items=NAV.filter(n=>r.nav.includes(n.id));
+  const secs={dashboard:'',students:'People',teachers:'People',classes:'People',attendance:'Operations',feed:'Operations',requests:'Operations',transport:'Operations',fees:'Finance',accounts:'Finance',reports:'Finance',settings:'System'};
+  let h='',last='';
+  items.forEach(item=>{
+    const sec=secs[item.id];
+    if(sec&&sec!==last){if(sec)h+=`<div class="nav-sec">${sec}</div>`;last=sec}
+    const badge=item.badge?`<span class="nav-badge">${item.badge}</span>`:'';
+    h+=`<div class="nav-item ${page===item.id?'active':''}" onclick="nav('${item.id}')" id="ni-${item.id}">${I(item.ico)}<span>${item.lbl}</span>${badge}</div>`;
+  });
+  document.getElementById('sbnav').innerHTML=h;
+}
+function buildBN(){
+  const r=ROLES[role];
+  const items=NAV.filter(n=>r.nav.includes(n.id)&&n.bot).slice(0,4);
+  document.getElementById('bni').innerHTML=items.map(item=>`<div class="bni-item ${page===item.id?'active':''}" onclick="nav('${item.id}')"><div style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;">${I(item.ico)}</div><span>${item.lbl.split(' ')[0]}</span></div>`).join('')+
+  `<div class="bni-item" onclick="toggleSB()"><div style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;">${I('cog')}</div><span>More</span></div>`;
+}
+function buildHeader(){
+  const r=ROLES[role];
+  ['ha','da'].forEach(id=>{const el=document.getElementById(id);el.textContent=r.init;el.className=`av ${id==='ha'?'av-sm':'av-md'} ${r.avCls}`});
+  document.getElementById('hn').textContent=r.name.split(' ')[0];
+  document.getElementById('hr').textContent=r.title;
+  document.getElementById('dn').textContent=r.name;
+  document.getElementById('de').textContent=r.email;
+  document.getElementById('drb').innerHTML=r.badge;
+}
+function buildNotifs(){
+  const unread=notifs.filter(n=>n.unread).length;
+  const el=document.getElementById('nc');
+  el.textContent=unread;el.style.display=unread?'flex':'none';
+  document.getElementById('nl').innerHTML=notifs.map(n=>`
+    <div class="npi ${n.unread?'unread':''}" onclick="notifClick(${n.id})">
+      <div class="npi-icon">${n.icon}</div>
+      <div class="npi-body"><div class="npi-text">${n.text}</div><div class="npi-time">${n.time}</div></div>
+      ${n.unread?'<div class="npi-dot"></div>':''}
+    </div>`).join('');
+}
+function notifClick(id){const n=notifs.find(x=>x.id===id);if(n){n.unread=false;buildNotifs();nav(n.pg);closeAllDrops()}}
+function markAllRead(){notifs.forEach(n=>n.unread=false);buildNotifs();toast('All notifications marked as read','inf')}
+
+// ── NAV ────────────────────────────────────
+function nav(pg){
+  page=pg;closeSB();closeAllDrops();
+  buildSB();buildBN();
+  document.getElementById('mc').scrollTop=0;
+  renderPage(pg);
+}
+
+// ── DROPDOWN ───────────────────────────────
+function togDrop(id){const el=document.getElementById(id);const was=el.classList.contains('open');closeAllDrops();if(!was)el.classList.add('open')}
+function closeAllDrops(){document.querySelectorAll('.drop,.npanel').forEach(d=>d.classList.remove('open'))}
+document.addEventListener('click',e=>{if(!e.target.closest('.dwrap')&&!e.target.closest('.nbtn'))closeAllDrops()});
+
+// ── SIDEBAR ────────────────────────────────
+function toggleSB(){document.getElementById('sb').classList.toggle('open');document.getElementById('so').classList.toggle('open')}
+function closeSB(){document.getElementById('sb').classList.remove('open');document.getElementById('so').classList.remove('open')}
+
+// ── MODAL ───────────────────────────────────
+function openM(id){document.getElementById(id).classList.add('open')}
+function closeM(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.mover').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')}));
+
+// ── ROLE SWITCH ────────────────────────────
+function openRoleSwitch(){
+  closeAllDrops();
+  document.getElementById('mRoleBody').innerHTML=Object.entries(ROLES).map(([k,r])=>`
+    <div onclick="switchRole('${k}')" style="display:flex;align-items:center;gap:11px;padding:11px;border:2px solid ${role===k?'#111':'var(--bdr)'};border-radius:var(--r);margin-bottom:8px;cursor:pointer;background:${role===k?'#fafafa':'var(--sur)'}">
+      <div class="av av-md ${r.avCls}">${r.init}</div>
+      <div style="flex:1"><div style="font-size:13.5px;font-weight:600">${r.name}</div><div style="font-size:12px;color:var(--t3)">${r.title}</div><div style="margin-top:4px">${r.badge}</div></div>
+      ${role===k?'<span style="font-size:11px;color:var(--t3)">Current</span>':''}
+    </div>`).join('');
+  openM('mRole');
+}
+function switchRole(r){role=r;closeM('mRole');buildHeader();buildSB();buildBN();if(!ROLES[r].nav.includes(page))nav('dashboard');else nav(page);toast(`Switched to ${ROLES[r].title} view`,'inf')}
+
+// ── LOGOUT ─────────────────────────────────
+function confirmLogout(){closeAllDrops();openM('mLogout')}
+function doLogout(){
+  closeM('mLogout');toast('Signing out...','inf');
+  setTimeout(()=>{document.getElementById('app').innerHTML=`<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4f4f4;font-family:var(--f)"><div style="background:#fff;border:1px solid var(--bdr);border-radius:var(--rlg);padding:36px;width:100%;max-width:380px;text-align:center;box-shadow:var(--shadow)"><div style="font-size:24px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px">Atlas</div><div style="font-size:13px;color:var(--t3);margin-bottom:26px">Preschool Management Platform</div><div style="text-align:left;margin-bottom:10px"><div class="fl">Email</div><input class="fi" value="admin@atlas.edu.in" style="width:100%"></div><div style="text-align:left;margin-bottom:18px"><div class="fl">Password</div><input class="fi" type="password" value="••••••••" style="width:100%"></div><button onclick="location.reload()" class="btn btn-p" style="width:100%;justify-content:center;padding:10px;font-size:14px">Sign In to Atlas</button><div style="margin-top:12px;font-size:12px;color:var(--t3)">Demo: click to return to dashboard</div></div></div>`;},800);
+}
+
+// ── TOAST ──────────────────────────────────
+function toast(msg,type='inf',dur=3200){
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${type==='ok'?'✅':type==='err'?'❌':'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('tc').appendChild(t);
+  setTimeout(()=>{t.style.animation='toastOut .25s ease forwards';setTimeout(()=>t.remove(),250)},dur);
+}
+
+// ── SEARCH ─────────────────────────────────
+function onSearch(v){
+  if(v.length<2){closeSD();return}
+  const q=v.toLowerCase();
+  const res=SEARCH_DATA.filter(d=>d.name.toLowerCase().includes(q)||d.type.toLowerCase().includes(q)||d.sub.toLowerCase().includes(q));
+  if(!res.length){closeSD();return}
+  document.getElementById('sd').innerHTML=res.slice(0,6).map(r=>`<div class="sres" onclick="nav('${r.pg}');document.getElementById('si').value='';closeSD()"><div><div style="font-weight:500">${r.name}</div><div style="font-size:11.5px;color:var(--t3)">${r.sub}</div></div><span class="sres-type">${r.type}</span></div>`).join('');
+  openSD();
+}
+function openSD(){document.getElementById('sd').classList.add('open')}
+function closeSD(){document.getElementById('sd').classList.remove('open')}
+
+// ── TABS ────────────────────────────────────
+function initTabs(){
+  document.querySelectorAll('#pc .tbar').forEach(bar=>{
+    bar.querySelectorAll('.tab').forEach((tab,i)=>{
+      tab.addEventListener('click',()=>{
+        bar.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+        tab.classList.add('on');
+        const cont=tab.closest('.tcont');
+        if(cont){cont.querySelectorAll('.tpane').forEach(p=>p.classList.remove('on'));const panes=cont.querySelectorAll('.tpane');if(panes[i])panes[i].classList.add('on')}
+      });
+    });
+  });
+}
+function initChips(){
+  document.querySelectorAll('#pc .chip').forEach(chip=>{
+    chip.addEventListener('click',()=>{
+      const grp=chip.closest('.chip-grp');
+      if(grp){grp.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));chip.classList.add('on')}
+    });
+  });
+}
+
+// ── RECEIPT POPUP ──────────────────────────
+function openReceipt(student,cls,inst,amount,date,extra){
+  const body=`
+    <div class="rcpt-header">
+      <div class="rcpt-logo">Atlas</div>
+      <div class="rcpt-title">Preschool Management Platform · Official Receipt</div>
+      <div style="font-size:12px;color:var(--t3);margin-top:6px">Receipt #RCP-2406-00${Math.floor(Math.random()*99)+1} &nbsp;·&nbsp; Issued: ${date}</div>
+    </div>
+    <div class="rcpt-section">Student Details</div>
+    <div class="rcpt-row"><span>Student Name</span><span style="font-weight:600">${student}</span></div>
+    <div class="rcpt-row"><span>Class / Section</span><span>${cls}</span></div>
+    <div class="rcpt-row"><span>Academic Year</span><span>2024–25</span></div>
+    <div class="rcpt-row"><span>Installment</span><span style="font-weight:600">${inst}</span></div>
+    <div class="rcpt-section">Fee Breakdown</div>
+    <div class="rcpt-row"><span>Tuition Fee</span><span>₹${Math.round(amount*.88).toLocaleString()}</span></div>
+    <div class="rcpt-row"><span>Transport Fee</span><span>₹2,200</span></div>
+    <div class="rcpt-section">Additional Fees</div>
+    <div class="rcpt-row"><span>Annual Day Fee</span><span>₹500</span></div>
+    <div class="rcpt-row"><span>Picnic / Field Trip Fee</span><span>₹300</span></div>
+    ${extra?`<div class="rcpt-row"><span>Activity Materials</span><span>₹${extra}</span></div>`:''}
+    <div class="rcpt-row"><span>Other Charges</span><span>₹0</span></div>
+    <div class="rcpt-total"><span>Total Paid</span><span>₹${amount.toLocaleString()}</span></div>
+    <div style="margin-top:12px;padding:10px;background:#f9f9f9;border-radius:var(--rsm);font-size:12px;color:var(--t3);text-align:center">
+      Payment Mode: Online Transfer &nbsp;·&nbsp; Status: <span style="color:var(--ok-c);font-weight:600">Paid ✓</span><br>
+      This is a computer-generated receipt and does not require a signature.
+    </div>`;
+  document.getElementById('mReceiptBody').innerHTML=body;
+  openM('mReceipt');
+}
+
+// ── PAGE RENDER ────────────────────────────
+function renderPage(pg){
+  const content=document.getElementById('pc');
+  if(!ROLES[role].nav.includes(pg)){content.innerHTML=renderRestricted(pg);return}
+  const P={dashboard:pDashboard,students:pStudents,teachers:pTeachers,classes:pClasses,attendance:pAttendance,feed:pFeed,requests:pRequests,transport:pTransport,fees:pFees,accounts:pAccounts,reports:pReports,settings:pSettings,'my-profile':pMyProfile,'account-settings':pAccSettings,notifications:pNotifications};
+  content.innerHTML=(P[pg]||pDashboard)();
+  setTimeout(()=>{initTabs();initChips()},0);
+}
+
+function renderRestricted(pg){
+  return`<div style="max-width:480px;margin:60px auto;text-align:center"><div class="empty"><div class="empty-icon">${I('lock',24)}</div><div class="empty-title">Access Restricted</div><div class="empty-desc">Your current role (${ROLES[role].title}) does not have permission to view this section.</div><div style="padding:9px 14px;background:#f5f5f5;border-radius:var(--rsm);font-size:12.5px;color:var(--t3);margin-bottom:16px">Logged in as <strong style="color:var(--t1)">${ROLES[role].name}</strong> · ${ROLES[role].title}</div><div class="brow" style="justify-content:center"><button class="btn btn-s btn-sm" onclick="nav('dashboard')">← Dashboard</button><button class="btn btn-p btn-sm" onclick="openRoleSwitch()">Switch Role</button></div></div></div>`;
+}
+
+// ══════════════════════════════════════════════
+// PAGE RENDERERS
+// ══════════════════════════════════════════════
+
+function pDashboard(){return`
+<div class="phdr"><div><div class="ptitle">Dashboard</div><div class="psub">Operational overview for today</div></div></div>
+<div class="mgrid">
+  <div class="mc" onclick="nav('students')"><div class="mc-icon">${I('users',20)}</div><div class="mc-lbl">Total Students</div><div class="mc-val">247</div><div class="mc-sub">Active enrollment</div><div class="mc-trend up">↑ 5.2% this term</div></div>
+  <div class="mc" onclick="nav('attendance')"><div class="mc-icon">${I('check',20)}</div><div class="mc-lbl">Present Today</div><div class="mc-val">234</div><div class="mc-sub">94.7% attendance</div><div class="mc-trend up">↑ vs yesterday</div></div>
+  <div class="mc" onclick="nav('requests')"><div class="mc-icon">${I('msg',20)}</div><div class="mc-lbl">Pending Requests</div><div class="mc-val">8</div><div class="mc-sub">Requires attention</div><div class="mc-trend dn">3 new today</div></div>
+  <div class="mc" onclick="nav('transport')"><div class="mc-icon">${I('truck',20)}</div><div class="mc-lbl">Active Trips</div><div class="mc-val">4</div><div class="mc-sub">Buses in operation</div><div class="mc-trend up">All on schedule</div></div>
+</div>
+<div class="g2">
+  <div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="srow"><span class="stitle">Live Alerts</span><a style="font-size:12.5px;color:var(--t3);cursor:pointer" onclick="nav('notifications')">View All</a></div>
+      <div>
+        <div class="arow"><div style="font-size:20px;width:28px;flex-shrink:0">🔴</div><div style="flex:1"><div class="atxt">3 parent requests pending review</div><div class="atm">10 mins ago</div></div><span class="badge b-dk">urgent</span><button class="btn btn-g btn-xs" style="margin-left:6px" onclick="nav('requests')">Review</button></div>
+        <div class="arow"><div style="font-size:20px;width:28px;flex-shrink:0">🟡</div><div style="flex:1"><div class="atxt">Bus #2 delayed – 10 minutes on Route B</div><div class="atm">25 mins ago</div></div><span class="badge b-warn">warning</span><button class="btn btn-g btn-xs" style="margin-left:6px" onclick="nav('transport')">View</button></div>
+        <div class="arow"><div style="font-size:20px;width:28px;flex-shrink:0">🔵</div><div style="flex:1"><div class="atxt">Class B attendance not marked for today</div><div class="atm">1 hour ago</div></div><span class="badge b-info">info</span><button class="btn btn-g btn-xs" style="margin-left:6px" onclick="nav('attendance')">Mark</button></div>
+        <div class="arow"><div style="font-size:20px;width:28px;flex-shrink:0">💰</div><div style="flex:1"><div class="atxt">2 fee payments overdue this month</div><div class="atm">Today</div></div><span class="badge b-warn">overdue</span><button class="btn btn-g btn-xs" style="margin-left:6px" onclick="nav('fees')">View</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stitle" style="margin-bottom:14px">Today's Schedule</div>
+      <div class="sgrid">
+        <div class="scol"><div class="sper">Morning Activities</div><div class="sitm">Assembly at 9:00 AM</div><div style="font-size:13px;color:var(--t2)">Class Activities 9:30 AM – 12:00 PM</div></div>
+        <div class="scol"><div class="sper">Afternoon Schedule</div><div class="sitm">Lunch Break 12:00 – 1:00 PM</div><div style="font-size:13px;color:var(--t2)">Classes Resume 1:00 – 3:00 PM</div></div>
+        <div class="scol"><div class="sper">Evening</div><div class="sitm">Pickup Time 3:00 – 4:00 PM</div><div style="font-size:13px;color:var(--t2)">Late pickup until 5:00 PM</div></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="stitle" style="margin-bottom:13px">Quick Actions</div>
+      <div class="qa" onclick="openM('mAddStudent')">${I('users')}<span>Enrol Student</span></div>
+      <div class="qa" onclick="openM('mAddTeacher')">${I('chalkboard')}<span>Add Teacher</span></div>
+      <div class="qa" onclick="openM('mAnnounce')">${I('rss')}<span>Create Announcement</span></div>
+      <div class="qa" onclick="nav('classes')">${I('book')}<span>Assign Class</span></div>
+    </div>
+    <div class="card">
+      <div class="srow"><span class="stitle">Today's Attendance</span><a style="font-size:12px;color:var(--t3);cursor:pointer" onclick="nav('attendance')">Full report</a></div>
+      <div class="prow2"><span class="plbl">Nursery A</span><div class="pbar"><div class="pfil" style="width:90%"></div></div><span class="pval">18/20</span></div>
+      <div class="prow2"><span class="plbl">Nursery B</span><div class="pbar"><div class="pfil" style="width:75%"></div></div><span class="pval">12/16</span></div>
+      <div class="prow2"><span class="plbl">Playgroup</span><div class="pbar"><div class="pfil" style="width:85%"></div></div><span class="pval">17/20</span></div>
+      <div class="prow2"><span class="plbl">Junior KG</span><div class="pbar"><div class="pfil" style="width:87%"></div></div><span class="pval">13/15</span></div>
+      <div class="prow2"><span class="plbl">Senior KG</span><div class="pbar"><div class="pfil" style="width:92%"></div></div><span class="pval">12/13</span></div>
+    </div>
+  </div>
+</div>`}
+
+// ── STUDENTS ──────────────────────────────
+function pStudents(archive=false){
+  const canEdit=['admin'].includes(role);
+  return`
+<div class="phdr">
+  <div><div class="ptitle">${archive?'Former Students (Alumni)':'Students'}</div><div class="psub">${archive?'Students who have graduated, passed out, or left the school':'247 active students across 6 classes'}</div></div>
+  <div class="brow">
+    ${canEdit&&!archive?`<button class="btn btn-p btn-sm" onclick="openM('mAddStudent')">${I('plus')} Enrol Student</button>`:''}
+    ${!archive?`<button class="btn btn-s btn-sm" onclick="nav('students-archive')">${I('archive')} Alumni / Archive</button>`:`<button class="btn btn-s btn-sm" onclick="nav('students')">← Back to Students</button>`}
+  </div>
+</div>
+${archive?`<div class="archive-banner">${I('archive',16)} <span>You are viewing the <strong>Alumni / Archive</strong> section — students who have graduated or left the school. Records are read-only.</span></div>`:''}
+<div class="mgrid" style="grid-template-columns:repeat(4,1fr)">
+  ${archive?`
+  <div class="mc"><div class="mc-lbl">Total Alumni</div><div class="mc-val" style="font-size:26px">38</div><div class="mc-sub">Since 2020</div></div>
+  <div class="mc"><div class="mc-lbl">Passed Out</div><div class="mc-val" style="font-size:26px">30</div><div class="mc-sub">Completed programme</div></div>
+  <div class="mc"><div class="mc-lbl">Transferred Out</div><div class="mc-val" style="font-size:26px">6</div><div class="mc-sub">Moved schools</div></div>
+  <div class="mc"><div class="mc-lbl">Withdrawn</div><div class="mc-val" style="font-size:26px">2</div><div class="mc-sub">Mid-term withdrawal</div></div>`:
+  `<div class="mc"><div class="mc-lbl">Total Enrolled</div><div class="mc-val" style="font-size:26px">247</div><div class="mc-sub">All classes</div></div>
+  <div class="mc"><div class="mc-lbl">Active</div><div class="mc-val" style="font-size:26px">240</div><div class="mc-sub">Attending</div></div>
+  <div class="mc"><div class="mc-lbl">On Leave</div><div class="mc-val" style="font-size:26px">7</div><div class="mc-sub">Approved leave</div></div>
+  <div class="mc"><div class="mc-lbl">New This Term</div><div class="mc-val" style="font-size:26px">18</div><div class="mc-sub">June 2024</div></div>`}
+</div>
+<div class="twrap">
+  <div class="ttbar">
+    <div class="tsr">${I('user',13)}<input placeholder="Search by name, ID, class..."></div>
+    <select class="sel"><option>All Classes</option><option>Nursery A</option><option>Nursery B</option><option>Playgroup</option><option>Junior KG</option><option>Senior KG</option></select>
+    <div class="chip-grp" style="display:flex;gap:5px">
+      <button class="chip on">All</button>
+      <button class="chip">Nursery</button>
+      <button class="chip">KG</button>
+    </div>
+    <div class="tsp"></div>
+    ${canEdit&&!archive?`<button class="btn btn-g btn-sm">Bulk Actions ▾</button>`:''}
+    <button class="btn btn-g btn-sm">${I('dl')} Export</button>
+  </div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr>
+      <th>Student</th><th>Class</th><th>Roll</th><th>Attendance</th><th>Parent Contact</th>
+      <th>
+        <div class="status-info">Status<span class="tip" style="font-weight:400;font-size:11px;min-width:200px;text-align:left;line-height:1.5;padding:6px 10px">Active = Currently enrolled &amp; attending<br>On Leave = Temporarily absent (approved)<br>Inactive = Suspended or not attending</span></div>
+      </th>
+      <th>Actions</th>
+    </tr></thead>
+    <tbody>
+      ${[
+        ['Arjun Mehta','AM','Nursery A','01','92%','Rahul Mehta','+91 98765 43210','active'],
+        ['Riya Sharma','RS','Nursery B','02','78%','Sunita Sharma','+91 91234 56789','active'],
+        ['Vivaan Patel','VP','Junior KG','03','88%','Nisha Patel','+91 99876 54321','active'],
+        ['Aanya Singh','AS','Senior KG','04','—','Deepak Singh','+91 80012 34567','inactive'],
+        ...(archive?[
+          ['Rahul Kumar (2023)','RK','Nursery A (2022-23)','—','—','Arun Kumar','+91 97654 32109','alumni'],
+          ['Meena Iyer (2023)','MI','Senior KG (2022-23)','—','—','Suresh Iyer','+91 96543 21098','alumni'],
+        ]:[])
+      ].map(([name,init,cls,roll,att,parent,ph,status])=>`
+      <tr>
+        <td><div class="prow"><div class="av av-xs av-gr">${init}</div><div><div class="tdn">${name}</div><div class="tds">STU-00${roll}</div></div></div></td>
+        <td style="font-size:13px">${cls}</td><td style="font-size:13px">${roll}</td><td style="font-size:13px">${att}</td>
+        <td><div class="tdn" style="font-size:12.5px">${parent}</div><div class="tds">${ph}</div></td>
+        <td><span class="badge ${status==='active'?'b-ok':status==='alumni'?'b-info':'b-neu'}">${status==='active'?'Active':status==='alumni'?'Alumni':'Inactive'}</span></td>
+        <td>
+          <div style="display:flex;gap:5px">
+            <div class="ib" onclick="toast('Opening ${name} profile...','inf')">${I('eye',14)}<span class="tip">View Profile</span></div>
+            ${!archive&&canEdit?`<div class="ib" onclick="toast('Opening edit form for ${name}...','inf')">${I('edit',14)}<span class="tip">Edit</span></div>`:''}
+            ${!archive&&canEdit?`<div class="ib red" onclick="toast('${name} deleted from records','err')">${I('trash',14)}<span class="tip">Delete</span></div>`:''}
+          </div>
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+  </div>
+  <div class="tfoot"><span style="font-size:12px;color:var(--t3)">Showing ${archive?'2 of 38':'4 of 247'}</span><div class="pgs"><div class="pg on">1</div><div class="pg">2</div><div class="pg w">→</div></div></div>
+</div>`}
+
+// ── TEACHERS ──────────────────────────────
+function pTeachers(archive=false){
+  return`
+<div class="phdr">
+  <div><div class="ptitle">${archive?'Former Teachers':'Teachers'}</div><div class="psub">${archive?'Past staff who have left or retired from the school':'12 teachers across 6 classes'}</div></div>
+  <div class="brow">
+    ${!archive?`<button class="btn btn-p btn-sm" onclick="openM('mAddTeacher')">${I('plus')} Add Teacher</button>`:''}
+    ${!archive?`<button class="btn btn-s btn-sm" onclick="nav('teachers-archive')">${I('archive')} Former Teachers</button>`:`<button class="btn btn-s btn-sm" onclick="nav('teachers')">← Back to Teachers</button>`}
+  </div>
+</div>
+${archive?`<div class="archive-banner">${I('archive',16)} <span>Viewing <strong>Former Teachers Archive</strong> — staff who have resigned, retired, or left the school. Records are read-only.</span></div>`:''}
+<div class="twrap">
+  <div class="ttbar">
+    <div class="tsr">${I('user',13)}<input placeholder="Search teacher..."></div>
+    <select class="sel"><option>All Classes</option></select>
+    <select class="sel"><option>All Status</option></select>
+    <div class="tsp"></div>
+    <button class="btn btn-g btn-sm">${I('dl')} Export</button>
+  </div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Teacher</th><th>Employee ID</th><th>Class</th><th>Subjects</th><th>Contact</th><th>Joined</th>
+      <th>
+        <div class="status-info">Status<span class="tip" style="font-weight:400;font-size:11px;min-width:180px;text-align:left;line-height:1.5;padding:6px 10px">Active = Currently employed<br>On Leave = Approved leave<br>Resigned / Retired = Former staff</span></div>
+      </th>
+      <th>Actions</th></tr></thead>
+    <tbody>
+      ${[
+        ['Priya Nair','PN','TCH-001','Nursery A','General','priya@atlas.edu.in','+91 99001 23456','Mar 2021','active'],
+        ['Kavitha R.','KR','TCH-002','Nursery B','General','kavitha@atlas.edu.in','+91 98200 11223','Jul 2022','active'],
+        ['Suresh K.','SK','TCH-003','All Classes','Physical Ed.','suresh@atlas.edu.in','+91 97890 55667','Jan 2023','active'],
+        ['Deepa S.','DS','TCH-004','Playgroup','General','deepa@atlas.edu.in','+91 96543 21098','Jun 2022','active'],
+        ...(archive?[
+          ['Anita V. (Former)','AV','TCH-009','Junior KG','General','–','–','Aug 2019','resigned'],
+          ['Rajan T. (Retired)','RT','TCH-010','Senior KG','General','–','–','Jan 2018','retired'],
+        ]:[])
+      ].map(([name,init,id,cls,sub,email,ph,joined,status])=>`
+      <tr>
+        <td><div class="prow"><div class="av av-xs av-gr">${init}</div><div><div class="tdn">Ms. ${name}</div><div class="tds">Class Teacher</div></div></div></td>
+        <td style="font-size:12.5px">${id}</td><td>${cls}</td><td style="font-size:12.5px">${sub}</td>
+        <td><div style="font-size:12.5px">${email}</div><div class="tds">${ph}</div></td>
+        <td style="font-size:12.5px">${joined}</td>
+        <td><span class="badge ${status==='active'?'b-ok':status==='resigned'?'b-err':'b-neu'}">${status.charAt(0).toUpperCase()+status.slice(1)}</span></td>
+        <td>
+          <div style="display:flex;gap:5px">
+            <div class="ib" onclick="toast('Viewing ${name} profile','inf')">${I('eye',14)}<span class="tip">View Profile</span></div>
+            ${!archive?`<div class="ib" onclick="toast('Editing ${name}','inf')">${I('edit',14)}<span class="tip">Edit</span></div>`:''}
+            <div class="ib red" onclick="toast('${name} deleted from records','err')">${I('trash',14)}<span class="tip">Delete</span></div>
+          </div>
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+  </div>
+  <div class="tfoot"><span style="font-size:12px;color:var(--t3)">Showing ${archive?'2 of 6':'4 of 12'} teachers</span><div class="pgs"><div class="pg on">1</div><div class="pg">2</div></div></div>
+</div>`}
+
+// ── CLASSES ────────────────────────────────
+function pClasses(){
+  const days=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+  const periods=['9:00–10:00','10:00–11:00','11:00–11:30','11:30–12:30'];
+  const schedule={
+    Monday:   ['Circle Time|Ms. Priya','Outdoor Play|Ms. Priya','Snack Break|—','Learning Time|Ms. Priya'],
+    Tuesday:  ['Arts & Crafts|Ms. Kavitha','Outdoor Play|Ms. Priya','Snack Break|—','Physical Ed.|Mr. Suresh'],
+    Wednesday:['Circle Time|Ms. Priya','Outdoor Play|Ms. Priya','Snack Break|—','Learning Time|Ms. Priya'],
+    Thursday: ['Music & Dance|Ms. Deepa','Outdoor Play|Ms. Priya','Snack Break|—','Physical Ed.|Mr. Suresh'],
+    Friday:   ['Story Time|Ms. Kavitha','Outdoor Play|Ms. Priya','Snack Break|—','Craft & Art|Ms. Kavitha'],
+  };
+  return`
+<div class="phdr">
+  <div><div class="ptitle">Class Management</div><div class="psub">6 active classes · 247 students</div></div>
+  <button class="btn btn-p btn-sm" onclick="toast('Create class form coming soon','inf')">+ Create Class</button>
+</div>
+<div style="display:grid;grid-template-columns:260px 1fr;gap:18px">
+  <div>
+    <div class="stitle" style="margin-bottom:10px">All Classes</div>
+    <div class="twrap">
+      <table>
+        <thead><tr><th>Class</th><th>Teacher</th><th>Count</th></tr></thead>
+        <tbody>
+          ${[['Nursery A','Priya Nair',20,true],['Nursery B','Kavitha R.',16,false],['Playgroup','Deepa S.',20,false],['Junior KG','Anita V.',15,false],['Senior KG','Rajan T.',13,false]].map(([cls,t,c,sel])=>`
+          <tr style="${sel?'background:#fafafa':''}" onclick="toast('Viewing ${cls}','inf');"><td style="${sel?'font-weight:700':''};font-size:13px">${cls}</td><td style="font-size:12px">${t}</td><td style="font-size:13px">${c}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div>
+    <div class="stitle" style="margin-bottom:12px">Nursery A – Detail</div>
+    <div class="tcont">
+      <div class="tbar"><div class="tab on">Timetable</div><div class="tab">Curriculum</div><div class="tab">Students</div></div>
+      <div class="tpane on">
+        <div class="card" style="padding:0;overflow-x:auto">
+          <table class="timetable">
+            <thead>
+              <tr>
+                <th>Day</th>
+                ${periods.map(p=>`<th>${p}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${days.map(day=>`
+              <tr>
+                <td style="background:#f9f9f9;padding:10px 12px;font-size:12px;font-weight:600;color:var(--t2);white-space:nowrap;text-align:center">${day}</td>
+                ${schedule[day].map(cell=>{
+                  const [subj,tchr]=cell.split('|');
+                  const isBreak=subj==='Snack Break';
+                  return isBreak
+                    ?`<td class="tt-break">${subj}</td>`
+                    :`<td><div class="tt-cell"><div class="tt-subj">${subj}</div><div class="tt-tchr">${tchr}</div></div></td>`;
+                }).join('')}
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tpane">
+        <div class="card">
+          <div style="font-size:13px;font-weight:600;margin-bottom:10px">Curriculum Documents</div>
+          <div style="font-size:12.5px;color:var(--t3);margin-bottom:12px">Last updated: 12 June 2024</div>
+          <div class="brow"><button class="btn btn-g btn-sm">📄 View Current PDF</button><button class="btn btn-s btn-sm">${I('dl')} Upload New</button></div>
+        </div>
+      </div>
+      <div class="tpane">
+        <div class="card">
+          <div style="font-size:13px;font-weight:600;margin-bottom:10px">Students in Nursery A (20)</div>
+          <div style="font-size:13px;color:var(--t2);line-height:1.9">Arjun Mehta · Riya Sharma · Vivaan Patel · Aarav Kumar · Ananya Mehta · Preethi Singh · Rohan Das · Siya Patel · Kiran Rao · Dhruv Nair · +10 more</div>
+          <button class="btn btn-g btn-sm" style="margin-top:10px" onclick="nav('students')">View All Students →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`}
+
+// ── ATTENDANCE ─────────────────────────────
+function pAttendance(){return`
+<div class="phdr">
+  <div><div class="ptitle">Attendance</div><div class="psub">Tuesday, 18 June 2024</div></div>
+  <div class="brow"><button class="btn btn-s btn-sm">${I('dl')} Export</button><button class="btn btn-p btn-sm" onclick="toast('All students marked present!','ok')">✓ Bulk Mark Present</button></div>
+</div>
+<div class="mgrid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="mc"><div class="mc-lbl">Present Today</div><div class="mc-val" style="font-size:26px;color:var(--ok-c)">234</div><div class="mc-sub">94.7% attendance</div></div>
+  <div class="mc"><div class="mc-lbl">Absent</div><div class="mc-val" style="font-size:26px;color:var(--err-c)">10</div><div class="mc-sub">Unexcused: 7</div></div>
+  <div class="mc"><div class="mc-lbl">On Leave</div><div class="mc-val" style="font-size:26px;color:var(--warn-c)">3</div><div class="mc-sub">Approved leaves</div></div>
+</div>
+<div class="twrap">
+  <div class="ttbar">
+    <div class="tsr">${I('user',13)}<input placeholder="Search student..."></div>
+    <select class="sel"><option>All Classes</option><option>Nursery A</option><option>Nursery B</option></select>
+    <div class="chip-grp" style="display:flex;gap:5px"><button class="chip on">Daily</button><button class="chip">Weekly</button><button class="chip">Monthly</button></div>
+    <div class="tsp"></div>
+    <span style="font-size:12px;color:var(--t3)">Present: 234 / 247</span>
+  </div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Student</th><th>Class</th><th>Status</th><th>Check-in</th><th>Marked By</th><th>Note</th><th>Action</th></tr></thead>
+    <tbody>
+      ${[['Arjun Mehta','Nursery A','present','9:03 AM','Ms. Priya','—'],['Riya Sharma','Nursery B','absent','—','—','Fever (parent msg)'],['Vivaan Patel','Junior KG','present','9:15 AM','Ms. Anita','—'],['Aarav Kumar','Nursery A','leave','—','—','Family event – approved'],['Preethi Singh','Nursery A','present','8:58 AM','Ms. Priya','—']].map(([name,cls,status,time,by,note])=>`
+      <tr><td class="tdn">${name}</td><td>${cls}</td><td><span class="badge ${status==='present'?'b-ok':status==='absent'?'b-err':'b-warn'}">${status.charAt(0).toUpperCase()+status.slice(1)}</span></td><td style="font-size:12.5px">${time}</td><td style="font-size:12.5px">${by}</td><td style="font-size:12px;color:var(--t3)">${note}</td><td><div class="ib" onclick="toast('Attendance updated','ok')">${I('edit',14)}<span class="tip">Edit</span></div></td></tr>`).join('')}
+    </tbody>
+  </table>
+  </div>
+  <div class="tfoot"><span style="font-size:12px;color:var(--t3)">Showing 5 of 247</span><div class="pgs"><div class="pg on">1</div><div class="pg">2</div><div class="pg w">→</div></div></div>
+</div>`}
+
+// ── FEED ───────────────────────────────────
+function pFeed(){return`
+<div class="phdr">
+  <div><div class="ptitle">Feed Management</div><div class="psub">Manage posts visible to parents in the school app</div></div>
+  <button class="btn btn-p btn-sm" onclick="openM('mAnnounce')">+ Create Post</button>
+</div>
+<div class="chip-grp" style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
+  <button class="chip on">All</button><button class="chip">Events</button><button class="chip">Activities</button><button class="chip">Announcements</button><button class="chip">Photos</button>
+</div>
+<div class="card">
+  ${[['Annual Day – 25 June 2024','📅','Event','All Classes · Admin · 2 hrs ago','Parents are invited to the Annual Day celebration. All classes will perform.'],['Nursery A Art Class Photos','🎨','Activity','Nursery A · Ms. Priya · Yesterday','Our little artists had a wonderful time painting today!'],['Holiday Notice – Eid Mubarak','📢','Announcement','All Classes · Admin · 3 days ago','School closed on 17 June. Classes resume 18 June.']].map(([title,emoji,type,meta,text])=>`
+  <div class="fitem">
+    <div class="fthumb">${emoji}</div>
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px"><div class="fname">${title}</div><span class="badge b-neu">${type}</span></div>
+      <div class="fmeta">${meta}</div>
+      <div class="fex">${text}</div>
+      <div class="brow" style="margin-top:8px"><button class="btn btn-g btn-xs" onclick="toast('Opening editor...','inf')">Edit</button><button class="btn btn-d btn-xs" onclick="toast('Post unpublished','err')">Unpublish</button></div>
+    </div>
+  </div>`).join('')}
+</div>`}
+
+// ── REQUESTS ───────────────────────────────
+function pRequests(){return`
+<div class="phdr">
+  <div><div class="ptitle">Request Management</div><div class="psub">8 pending · 2 high severity</div></div>
+  <button class="btn btn-s btn-sm">${I('dl')} Export</button>
+</div>
+<!-- Non-leave requests box -->
+<div style="margin-bottom:16px">
+  <div style="font-size:13.5px;font-weight:600;margin-bottom:10px;color:var(--t2)">Other Requests – Medical, Transport &amp; General</div>
+  <div class="twrap">
+    <div class="ttbar">
+      <div class="tsr">${I('user',13)}<input placeholder="Search requests..."></div>
+      <div class="chip-grp" style="display:flex;gap:5px"><button class="chip on">All (5)</button><button class="chip">Pending</button><button class="chip">Resolved</button></div>
+      <div class="tsp"></div>
+      <select class="sel"><option>All Severity</option><option>High</option><option>Medium</option><option>Low</option></select>
+    </div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Parent</th><th>Student</th><th>Request Type</th><th>Severity</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        ${[['Sunita Sharma','Riya S.','Medical Info Update','err','High','17 Jun','warn','Pending'],['Anand Dubey','Vivaan D.','Transport Change','warn','Medium','17 Jun','warn','Pending'],['Meena Kumar','Aarav K.','Complaint – Food','warn','Medium','16 Jun','warn','Pending'],['Preethi R.','Ananya R.','Fee Query','neu','Low','15 Jun','warn','Pending'],['Arun Das','Dhruv D.','General Enquiry','neu','Low','14 Jun','ok','Resolved']].map(([parent,student,type,sev,sevLbl,date,sts,stsLbl])=>`
+        <tr>
+          <td class="tdn">${parent}</td><td style="font-size:12.5px">${student}</td><td style="font-size:12.5px">${type}</td>
+          <td><span class="badge b-${sev}">${sevLbl}</span></td>
+          <td style="font-size:12px;color:var(--t3)">${date}</td>
+          <td><span class="badge b-${sts}">${stsLbl}</span></td>
+          <td><div style="display:flex;gap:5px">
+            <div class="ib" onclick="toast('Request approved','ok')">${I('check',14)}<span class="tip">Approve</span></div>
+            <div class="ib red" onclick="toast('Request rejected','err')">${I('trash',14)}<span class="tip">Reject</span></div>
+            <div class="ib" onclick="toast('Request escalated','inf')">${I('plus',14)}<span class="tip">Escalate</span></div>
+          </div></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- Leave Requests dedicated box -->
+<div>
+  <div style="font-size:13.5px;font-weight:600;margin-bottom:10px;color:var(--t2)">Leave Requests</div>
+  <div class="twrap">
+    <div class="ttbar">
+      <span style="font-size:12.5px;color:var(--t3)">3 leave requests pending · sorted by severity</span>
+      <div class="tsp"></div>
+      <div class="chip-grp" style="display:flex;gap:5px"><button class="chip on">All</button><button class="chip">Pending</button><button class="chip">Approved</button><button class="chip">Rejected</button></div>
+    </div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Parent</th><th>Student</th><th>Class</th><th>From Date</th><th>To Date</th><th>Days</th><th>Reason</th><th>Severity</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${[['Rahul Mehta','Arjun M.','Nursery A','20 Jun','22 Jun','3','Family event trip','High','Pending'],['Sita Reddy','Siya R.','Senior KG','19 Jun','19 Jun','1','Doctor appointment','Medium','Pending'],['Manoj Kumar','Kiran K.','Playgroup','25 Jun','27 Jun','3','Family wedding','Low','Approved']].map(([parent,student,cls,from,to,days,reason,sev,status])=>`
+        <tr>
+          <td class="tdn">${parent}</td><td style="font-size:12.5px">${student}</td><td style="font-size:12.5px">${cls}</td>
+          <td style="font-size:12.5px">${from}</td><td style="font-size:12.5px">${to}</td>
+          <td style="text-align:center;font-weight:600">${days}</td>
+          <td style="font-size:12.5px;max-width:160px">${reason}</td>
+          <td><span class="badge ${sev==='High'?'b-err':sev==='Medium'?'b-warn':'b-neu'}">${sev}</span></td>
+          <td><span class="badge ${status==='Pending'?'b-warn':status==='Approved'?'b-ok':'b-err'}">${status}</span></td>
+          <td><div style="display:flex;gap:5px">
+            ${status==='Pending'?`<div class="ib" onclick="toast('Leave approved for ${student}','ok')">${I('check',14)}<span class="tip">Approve</span></div><div class="ib red" onclick="toast('Leave rejected for ${student}','err')">${I('trash',14)}<span class="tip">Reject</span></div>`:`<div class="ib" onclick="toast('Viewing details','inf')">${I('eye',14)}<span class="tip">View</span></div>`}
+            <div class="ib" onclick="toast('Request escalated to principal','inf')">${I('plus',14)}<span class="tip">Escalate</span></div>
+          </div></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>`}
+
+// ── TRANSPORT ──────────────────────────────
+function pTransport(){return`
+<div class="phdr">
+  <div><div class="ptitle">Transport Management</div></div>
+  <div class="brow"><button class="btn btn-s btn-sm" onclick="toast('Add driver form','inf')">+ Add Driver</button><button class="btn btn-p btn-sm" onclick="toast('Add bus form','inf')">+ Add Bus</button></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 380px;gap:18px">
+  <div>
+    <div class="stitle" style="margin-bottom:10px">Drivers (4)</div>
+    ${[['Suresh Kumar','SK','Bus 1 · Route A','KA-05-1234','+91 99001 11223','ok','On Duty'],['Ramu Yadav','RY','Bus 2 · Route B','KA-01-5678','+91 98765 44321','err','Delayed'],['Anand Pillai','AP','Bus 3 · Route C','KA-09-9012','+91 97654 33210','ok','On Duty'],['Vikram Naidu','VN','Bus 4 · Route D','KA-12-3456','+91 96543 22109','neu','Off Duty']].map(([name,init,route,lic,ph,sev,status])=>`
+    <div class="drc">
+      <div class="av av-xs av-gr">${init}</div>
+      <div style="flex:1">
+        <div style="font-size:13.5px;font-weight:600">${name}</div>
+        <div style="font-size:12px;color:var(--t3)">${route} · ${lic}</div>
+        <div style="display:flex;align-items:center;gap:5px;margin-top:2px">${I('phone',12)}<span style="font-size:12px;color:var(--t2)">${ph}</span></div>
+      </div>
+      <span class="badge b-${sev}" style="margin-right:8px">${status}</span>
+      <div class="ib" onclick="toast('Viewing driver profile','inf')">${I('eye',14)}<span class="tip">View</span></div>
+      <div class="ib" onclick="toast('Calling ${name}...','inf')">${I('phone',14)}<span class="tip">Call</span></div>
+    </div>`).join('')}
+    <hr>
+    <div class="stitle" style="margin-bottom:10px">Buses (4)</div>
+    <div class="twrap">
+      <table>
+        <thead><tr><th>Bus</th><th>Route</th><th>Driver</th><th>Occupancy</th><th>Status</th><th>ETA</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Bus 1</strong></td><td>Route A – Sector 4</td><td style="font-size:12px">Suresh Kumar</td><td>22/24</td><td><span class="badge b-ok">En Route</span></td><td style="font-size:12px">9:00 AM ✓</td><td><div class="ib" onclick="showMapBus(1)">${I('map',14)}<span class="tip">Track</span></div></td></tr>
+          <tr><td><strong>Bus 2</strong></td><td>Route B – HSR Layout</td><td style="font-size:12px">Ramu Yadav</td><td>18/24</td><td><span class="badge b-err">Delayed</span></td><td style="font-size:12px">9:15 AM ⚠</td><td><div class="ib" onclick="showMapBus(2)">${I('map',14)}<span class="tip">Track</span></div></td></tr>
+          <tr><td><strong>Bus 3</strong></td><td>Route C – Koramangala</td><td style="font-size:12px">Anand Pillai</td><td>20/24</td><td><span class="badge b-ok">En Route</span></td><td style="font-size:12px">9:02 AM ✓</td><td><div class="ib" onclick="showMapBus(3)">${I('map',14)}<span class="tip">Track</span></div></td></tr>
+          <tr><td><strong>Bus 4</strong></td><td>Route D – Whitefield</td><td style="font-size:12px">Vikram Naidu</td><td>0/24</td><td><span class="badge b-neu">Parked</span></td><td style="font-size:12px">—</td><td><div class="ib" onclick="toast('Bus 4 not active','inf')">${I('map',14)}<span class="tip">Track</span></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div>
+    <div class="srow"><span class="stitle">Live Map</span>
+      <select class="sel" id="busSelect" onchange="switchBusMap(this.value)">
+        <option value="1">Bus 1 – Route A</option>
+        <option value="2">Bus 2 – Route B</option>
+        <option value="3">Bus 3 – Route C</option>
+        <option value="4">Bus 4 – Route D</option>
+      </select>
+    </div>
+    <div class="mph" style="height:190px;margin-bottom:14px" id="mapBox">
+      <div style="font-size:28px">🗺️</div>
+      <div id="mapLabel"><div>Live GPS – Bus 1, Route A</div><div style="font-size:11px;margin-top:3px">Sector 4 → School · 4 stops remaining</div></div>
+      <button class="btn btn-g btn-xs" onclick="toast('Opening full map view...','inf')">Open Full Map</button>
+    </div>
+    <div class="card" id="busDetail">
+      <div style="font-size:13px;font-weight:600;margin-bottom:12px">Bus 1 – Route A Detail</div>
+      <div class="fg fg2" style="margin-bottom:0">
+        <div><div class="fl">Driver</div><div class="fv" style="font-size:13px">Suresh Kumar</div></div>
+        <div><div class="fl">Phone</div><div class="fv" style="font-size:13px">+91 99001 11223</div></div>
+        <div><div class="fl">Students on board</div><div class="fv" style="font-size:13px">22</div></div>
+        <div><div class="fl">ETA at School</div><div class="fv" style="font-size:13px">9:00 AM ✓</div></div>
+      </div>
+      <hr>
+      <div class="brow"><button class="btn btn-s btn-sm" onclick="toast('Route assignment form','inf')">Assign Route</button><button class="btn btn-s btn-sm" onclick="toast('Viewing trip log','inf')">Trip Log</button><button class="btn btn-p btn-sm" onclick="toast('Message sent to Suresh Kumar','ok')">📱 Message Driver</button></div>
+    </div>
+  </div>
+</div>`}
+
+// ── FEES ───────────────────────────────────
+function renderInstCell(status,amount,date,student,cls,inst){
+  if(status==='paid') return`<td><div style="text-align:center"><span class="inst-chip inst-paid" onclick="openReceipt('${student}','${cls}','${inst}',${amount},'${date}',200)">₹${amount.toLocaleString()}</span><span class="inst-date">${date}</span></div></td>`;
+  if(status==='pending') return`<td><div style="text-align:center"><span class="inst-chip inst-pending">₹${amount.toLocaleString()}</span><span class="inst-date">Due soon</span></div></td>`;
+  if(status==='overdue') return`<td><div style="text-align:center"><span class="inst-chip inst-overdue">₹${amount.toLocaleString()}</span><span class="inst-date">Overdue</span></div></td>`;
+  return`<td><span style="font-size:12px;color:var(--t4)">Not due</span></td>`;
+}
+
+function pFees(){return`
+<div class="phdr">
+  <div><div class="ptitle">Fees & Payments</div><div class="psub">Academic Year 2024–25 · Installment tracker</div></div>
+  <div class="brow"><button class="btn btn-s btn-sm">${I('dl')} Export</button><button class="btn btn-p btn-sm" onclick="toast('Add payment form','inf')">+ Record Payment</button></div>
+</div>
+<div class="mgrid">
+  <div class="mc"><div class="mc-lbl">Total Expected</div><div class="mc-val" style="font-size:22px">₹7.14L</div><div class="mc-sub">247 students</div></div>
+  <div class="mc"><div class="mc-lbl">Collected</div><div class="mc-val" style="font-size:22px;color:var(--ok-c)">₹6.89L</div><div class="mc-sub">96.5% collected</div></div>
+  <div class="mc"><div class="mc-lbl">Pending</div><div class="mc-val" style="font-size:22px;color:var(--warn-c)">₹25K</div><div class="mc-sub">3 students</div></div>
+  <div class="mc"><div class="mc-lbl">Overdue</div><div class="mc-val" style="font-size:22px;color:var(--err-c)">₹17K</div><div class="mc-sub">2 students</div></div>
+</div>
+<div style="font-size:12px;color:var(--t3);margin-bottom:12px;padding:8px 12px;background:var(--info-bg);border:1px solid var(--info-b);border-radius:var(--rsm);display:inline-flex;align-items:center;gap:7px">
+  ${I('check',13)} <span>Click on any <strong>green amount</strong> to view the full receipt breakdown with download & share options</span>
+</div>
+<div class="twrap">
+  <div class="ttbar">
+    <div class="tsr">${I('user',13)}<input placeholder="Search student..."></div>
+    <select class="sel"><option>All Classes</option><option>Nursery A</option><option>Nursery B</option><option>Playgroup</option><option>Junior KG</option><option>Senior KG</option></select>
+    <select class="sel"><option>2024–25</option><option>2023–24</option></select>
+    <div class="chip-grp" style="display:flex;gap:5px"><button class="chip on">All</button><button class="chip">Fully Paid</button><button class="chip">Pending</button><button class="chip">Overdue</button></div>
+  </div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead>
+      <tr>
+        <th>Student</th><th>Class</th>
+        <th>1st Installment<br><span style="font-weight:400;font-size:10px;color:var(--t4)">Apr–Jun</span></th>
+        <th>2nd Installment<br><span style="font-weight:400;font-size:10px;color:var(--t4)">Jul–Sep</span></th>
+        <th>3rd Installment<br><span style="font-weight:400;font-size:10px;color:var(--t4)">Oct–Dec</span></th>
+        <th>Payment Mode</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><div class="prow"><div class="av av-xs av-gr">AM</div><div class="tdn">Arjun Mehta</div></div></td>
+        <td>Nursery A</td>
+        ${renderInstCell('paid',8500,'2 Apr 2024','Arjun Mehta','Nursery A','1st Installment')}
+        ${renderInstCell('paid',8500,'1 Jul 2024','Arjun Mehta','Nursery A','2nd Installment')}
+        ${renderInstCell('pending',8500,'','','')}
+        <td style="font-size:12.5px">Online / UPI</td>
+        <td><div style="display:flex;gap:5px"><div class="ib" onclick="toast('Viewing Arjun Mehta details','inf')">${I('eye',14)}<span class="tip">View</span></div><div class="ib" onclick="toast('Sending reminder to parent','ok')">${I('phone',14)}<span class="tip">Remind</span></div></div></td>
+      </tr>
+      <tr>
+        <td><div class="prow"><div class="av av-xs av-gr">RS</div><div class="tdn">Riya Sharma</div></div></td>
+        <td>Nursery B</td>
+        ${renderInstCell('paid',8500,'5 Apr 2024','Riya Sharma','Nursery B','1st Installment')}
+        ${renderInstCell('paid',8500,'3 Jul 2024','Riya Sharma','Nursery B','2nd Installment')}
+        ${renderInstCell('pending',8500,'','','')}
+        <td style="font-size:12.5px">Cash</td>
+        <td><div style="display:flex;gap:5px"><div class="ib" onclick="toast('Viewing Riya Sharma','inf')">${I('eye',14)}<span class="tip">View</span></div></div></td>
+      </tr>
+      <tr>
+        <td><div class="prow"><div class="av av-xs av-gr">VP</div><div class="tdn">Vivaan Patel</div></div></td>
+        <td>Junior KG</td>
+        ${renderInstCell('paid',9200,'8 Apr 2024','Vivaan Patel','Junior KG','1st Installment')}
+        ${renderInstCell('overdue',9200,'','','')}
+        ${renderInstCell('not-due',9200,'','','')}
+        <td style="font-size:12.5px">—</td>
+        <td><div style="display:flex;gap:5px"><div class="ib" onclick="toast('Viewing Vivaan Patel','inf')">${I('eye',14)}<span class="tip">View</span></div><div class="ib" onclick="toast('Payment reminder sent','ok')">${I('phone',14)}<span class="tip">Remind</span></div></div></td>
+      </tr>
+      <tr>
+        <td><div class="prow"><div class="av av-xs av-gr">AK</div><div class="tdn">Aarav Kumar</div></div></td>
+        <td>Nursery A</td>
+        ${renderInstCell('overdue',8500,'','','')}
+        ${renderInstCell('not-due',8500,'','','')}
+        ${renderInstCell('not-due',8500,'','','')}
+        <td style="font-size:12.5px">—</td>
+        <td><div style="display:flex;gap:5px"><div class="ib" onclick="toast('Viewing Aarav Kumar','inf')">${I('eye',14)}<span class="tip">View</span></div><div class="ib" onclick="toast('Urgent reminder sent','ok')">${I('phone',14)}<span class="tip">Urgent Remind</span></div></div></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="tfoot"><span style="font-size:12px;color:var(--t3)">Showing 4 of 247 students</span><div class="pgs"><div class="pg on">1</div><div class="pg">2</div><div class="pg w">→</div></div></div>
+</div>`}
+
+// ── ACCOUNTS ───────────────────────────────
+function pAccounts(){return`
+<div class="phdr">
+  <div><div style="display:flex;align-items:center;gap:10px"><div class="ptitle">Accounts</div><span class="badge b-info">Finance Module</span></div><div class="psub">Full financial management · Admin & Accounts access only</div></div>
+  <div class="brow"><button class="btn btn-s btn-sm">${I('dl')} Export All</button><button class="btn btn-p btn-sm" onclick="toast('New transaction form','inf')">+ New Entry</button></div>
+</div>
+<div class="mgrid">
+  <div class="mc"><div class="mc-lbl">Total Revenue (YTD)</div><div class="mc-val" style="font-size:20px">₹84.6L</div><div class="mc-trend up">↑ 12.3% vs last year</div></div>
+  <div class="mc"><div class="mc-lbl">Total Expenses (YTD)</div><div class="mc-val" style="font-size:20px">₹51.2L</div><div class="mc-trend dn">↑ 8.1% vs last year</div></div>
+  <div class="mc"><div class="mc-lbl">Net Surplus</div><div class="mc-val" style="font-size:20px;color:var(--ok-c)">₹33.4L</div><div class="mc-trend up">↑ 18.7% vs last year</div></div>
+  <div class="mc"><div class="mc-lbl">Pending Invoices</div><div class="mc-val" style="font-size:20px;color:var(--warn-c)">12</div><div class="mc-sub">₹2.4L outstanding</div></div>
+</div>
+<div class="tcont">
+  <div class="tbar"><div class="tab on">Overview</div><div class="tab">Fee Structure</div><div class="tab">Invoices</div><div class="tab">Expenses</div><div class="tab">Salary</div><div class="tab">Tax & Compliance</div></div>
+  
+  <div class="tpane on">
+    <div class="g2e" style="margin-bottom:16px">
+      <div class="card"><div class="srow"><span class="stitle">Revenue Breakdown</span></div>
+        <div class="prow2"><span class="plbl">Tuition Fees</span><div class="pbar"><div class="pfil" style="width:72%"></div></div><span class="pval">₹60.9L</span></div>
+        <div class="prow2"><span class="plbl">Transport</span><div class="pbar"><div class="pfil" style="width:14%"></div></div><span class="pval">₹11.8L</span></div>
+        <div class="prow2"><span class="plbl">Activity Fee</span><div class="pbar"><div class="pfil" style="width:8%"></div></div><span class="pval">₹6.7L</span></div>
+        <div class="prow2"><span class="plbl">Other</span><div class="pbar"><div class="pfil" style="width:6%"></div></div><span class="pval">₹5.2L</span></div>
+      </div>
+      <div class="card"><div class="srow"><span class="stitle">Expense Breakdown</span></div>
+        <div class="prow2"><span class="plbl">Staff Salary</span><div class="pbar"><div class="pfil" style="width:68%"></div></div><span class="pval">₹34.8L</span></div>
+        <div class="prow2"><span class="plbl">Utilities</span><div class="pbar"><div class="pfil" style="width:12%"></div></div><span class="pval">₹6.1L</span></div>
+        <div class="prow2"><span class="plbl">Transport Ops</span><div class="pbar"><div class="pfil" style="width:10%"></div></div><span class="pval">₹5.1L</span></div>
+        <div class="prow2"><span class="plbl">Misc</span><div class="pbar"><div class="pfil" style="width:10%"></div></div><span class="pval">₹5.2L</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="srow"><span class="stitle">Monthly Summary 2024</span><button class="btn btn-g btn-xs btn-sm">${I('dl')} Export</button></div>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Month</th><th>Fee Collected</th><th>Transport</th><th>Total Revenue</th><th>Expenses</th><th>Surplus</th><th>Collection %</th></tr></thead>
+        <tbody>
+          ${[['April','₹7.2L','₹1.1L','₹8.3L','₹4.9L','₹3.4L','98%'],['May','₹7.1L','₹1.0L','₹8.1L','₹4.8L','₹3.3L','100%'],['June','₹6.89L','₹0.98L','₹7.87L','₹4.7L','₹3.17L','96.5%']].map(([m,f,t,r,e,s,c])=>`
+          <tr><td style="font-weight:600">${m}</td><td>${f}</td><td>${t}</td><td style="font-weight:600">${r}</td><td style="color:var(--err-c)">${e}</td><td style="color:var(--ok-c);font-weight:600">${s}</td><td><span class="badge ${c==='100%'?'b-ok':c>='97%'?'b-ok':'b-warn'}">${c}</span></td></tr>`).join('')}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="tpane">
+    <div style="font-size:12px;color:var(--info-c);background:var(--info-bg);border:1px solid var(--info-b);border-radius:var(--rsm);padding:8px 12px;margin-bottom:14px;display:flex;align-items:center;gap:7px">
+      ${I('check',13)} Click any <strong>green installment amount</strong> to view the full receipt breakdown
+    </div>
+    <div class="twrap">
+      <div class="ttbar">
+        <div class="tsr">${I('user',13)}<input placeholder="Search student..."></div>
+        <select class="sel"><option>All Classes</option><option>Nursery A</option><option>Nursery B</option><option>Playgroup</option><option>Junior KG</option><option>Senior KG</option></select>
+        <div class="chip-grp" style="display:flex;gap:5px"><button class="chip on">All</button><button class="chip">Fully Paid</button><button class="chip">Pending</button><button class="chip">Overdue</button></div>
+      </div>
+      <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th><th>Class</th>
+            <th>1st Installment<br><span style="font-weight:400;font-size:10px;color:var(--t4)">Apr–Jun</span></th>
+            <th>2nd Installment<br><span style="font-weight:400;font-size:10px;color:var(--t4)">Jul–Sep</span></th>
+            <th>3rd Installment<br><span style="font-weight:400;font-size:10px;color:var(--t4)">Oct–Dec</span></th>
+            <th>Payment Mode</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><div class="prow"><div class="av av-xs av-gr">AM</div><div class="tdn">Arjun Mehta</div></div></td><td>Nursery A</td>${renderInstCell('paid',8500,'2 Apr 2024','Arjun Mehta','Nursery A','1st Installment')}${renderInstCell('paid',8500,'1 Jul 2024','Arjun Mehta','Nursery A','2nd Installment')}${renderInstCell('pending',8500,'','','')}<td style="font-size:12.5px">Online / UPI</td></tr>
+          <tr><td><div class="prow"><div class="av av-xs av-gr">RS</div><div class="tdn">Riya Sharma</div></div></td><td>Nursery B</td>${renderInstCell('paid',8500,'5 Apr 2024','Riya Sharma','Nursery B','1st Installment')}${renderInstCell('paid',8500,'3 Jul 2024','Riya Sharma','Nursery B','2nd Installment')}${renderInstCell('pending',8500,'','','')}<td style="font-size:12.5px">Cash</td></tr>
+          <tr><td><div class="prow"><div class="av av-xs av-gr">VP</div><div class="tdn">Vivaan Patel</div></div></td><td>Junior KG</td>${renderInstCell('paid',9200,'8 Apr 2024','Vivaan Patel','Junior KG','1st Installment')}${renderInstCell('overdue',9200,'','','')}${renderInstCell('not-due',9200,'','','')}<td style="font-size:12.5px">—</td></tr>
+          <tr><td><div class="prow"><div class="av av-xs av-gr">AK</div><div class="tdn">Aarav Kumar</div></div></td><td>Nursery A</td>${renderInstCell('overdue',8500,'','','')}${renderInstCell('not-due',8500,'','','')}${renderInstCell('not-due',8500,'','','')}<td style="font-size:12.5px">—</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="tfoot"><span style="font-size:12px;color:var(--t3)">Showing 4 of 247</span><div class="pgs"><div class="pg on">1</div><div class="pg">2</div></div></div>
+    </div>
+  </div>
+
+  <div class="tpane">
+    <div class="g2">
+      <div>
+        <div class="twrap">
+          <div class="ttbar"><div class="tsr">${I('user',13)}<input placeholder="Search invoices..."></div><div class="chip-grp" style="display:flex;gap:5px"><button class="chip on">All</button><button class="chip">Paid</button><button class="chip">Pending</button><button class="chip">Overdue</button></div></div>
+          <table>
+            <thead><tr><th>Invoice #</th><th>Student</th><th>Amount</th><th>Due</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              ${[['INV-2406-001','Arjun Mehta','₹8,500','01 Jun','ok','Paid'],['INV-2406-002','Riya Sharma','₹8,500','01 Jun','ok','Paid'],['INV-2406-003','Vivaan Patel','₹9,200','01 Jun','err','Overdue'],['INV-2406-004','Aarav Kumar','₹8,500','15 Jun','warn','Pending']].map(([inv,name,amt,due,sev,status])=>`
+              <tr><td style="font-size:12px;font-family:monospace">${inv}</td><td class="tdn">${name}</td><td style="font-weight:600">${amt}</td><td style="font-size:12px">${due}</td><td><span class="badge b-${sev}">${status}</span></td><td><div class="ib" onclick="toast('Downloading invoice PDF...','inf')">${I('dl',14)}<span class="tip">Download PDF</span></div></td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="stitle" style="margin-bottom:12px">Generate Invoice</div>
+        <div class="card">
+          <div style="margin-bottom:10px"><div class="fl">Student</div><input class="fi" placeholder="Select student..."></div>
+          <div class="fg fg2">
+            <div><div class="fl">Period</div><select class="fsel"><option>1st Installment</option><option>2nd Installment</option><option>3rd Installment</option></select></div>
+            <div><div class="fl">Fee Type</div><select class="fsel"><option>All Fees</option><option>Tuition</option><option>Transport</option></select></div>
+          </div>
+          <div class="brow" style="margin-top:4px"><button class="btn btn-s btn-sm" style="flex:1;justify-content:center" onclick="toast('Preview opened','inf')">Preview</button><button class="btn btn-p btn-sm" style="flex:1;justify-content:center" onclick="toast('Invoice generated & sent!','ok')">Generate & Send</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tpane">
+    <div class="g2">
+      <div>
+        <div class="twrap">
+          <div class="ttbar"><div class="tsr">${I('user',13)}<input placeholder="Search expenses..."></div><select class="sel"><option>All Categories</option><option>Salary</option><option>Utilities</option><option>Supplies</option></select></div>
+          <table>
+            <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              ${[['5 Jun','Staff Salaries – June','Salary','₹2,90,000','ok','Paid'],['8 Jun','Electricity Bill','Utilities','₹18,400','ok','Paid'],['10 Jun','Stationery & Supplies','Supplies','₹8,200','ok','Paid'],['12 Jun','Vehicle Maintenance','Transport','₹12,500','warn','Pending'],['15 Jun','Cleaning Services','Facilities','₹6,000','warn','Pending']].map(([date,desc,cat,amt,sev,status])=>`
+              <tr><td style="font-size:12px">${date}</td><td class="tdn">${desc}</td><td><span class="badge b-neu" style="font-size:10px">${cat}</span></td><td style="font-weight:600">${amt}</td><td><span class="badge b-${sev}">${status}</span></td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="stitle" style="margin-bottom:12px">Record Expense</div>
+        <div class="card">
+          <div style="margin-bottom:10px"><div class="fl">Description</div><input class="fi" placeholder="Expense description..."></div>
+          <div class="fg fg2">
+            <div><div class="fl">Amount (₹)</div><input class="fi" placeholder="0.00"></div>
+            <div><div class="fl">Date</div><input class="fi" type="date"></div>
+            <div><div class="fl">Category</div><select class="fsel"><option>Salary</option><option>Utilities</option><option>Supplies</option><option>Transport</option><option>Facilities</option><option>Other</option></select></div>
+            <div><div class="fl">Paid By</div><select class="fsel"><option>Bank Transfer</option><option>Cash</option><option>Cheque</option></select></div>
+          </div>
+          <button class="btn btn-p" style="width:100%;justify-content:center" onclick="toast('Expense recorded!','ok')">Record Expense</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tpane">
+    <div class="card">
+      <div class="srow"><span class="stitle">Staff Salary Register – June 2024</span><div class="brow"><button class="btn btn-g btn-sm">Process All</button><button class="btn btn-p btn-sm" onclick="toast('Salary slips generated!','ok')">Generate Slips</button></div></div>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Staff Name</th><th>Role</th><th>Basic</th><th>Allowances</th><th>Bonus</th><th>Deductions</th><th>Net Salary</th><th>Status</th></tr></thead>
+        <tbody>
+          ${[['Ms. Priya Nair','Lead Teacher','₹45,000','₹8,000','₹2,500','₹5,300','₹50,200'],['Ms. Kavitha R.','Class Teacher','₹38,000','₹6,500','₹0','₹4,445','₹40,055'],['Mr. Suresh K.','PE Teacher','₹32,000','₹5,000','₹0','₹3,710','₹33,290']].map(([name,role,basic,allow,bonus,ded,net])=>`
+          <tr><td class="tdn">${name}</td><td style="font-size:12px">${role}</td><td>${basic}</td><td>${allow}</td><td style="color:var(--ok-c)">${bonus}</td><td style="color:var(--err-c)">${ded}</td><td style="font-weight:700">${net}</td><td><span class="badge b-ok">Processed</span></td></tr>`).join('')}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="tpane">
+    <div class="g2e">
+      <div class="card">
+        <div class="stitle" style="margin-bottom:14px">GST & Tax Summary – 2024</div>
+        <div class="strow"><span>Total Taxable Revenue</span><span class="stval">₹84.6L</span></div>
+        <div class="strow"><span>GST Collected (18%)</span><span class="stval" style="color:var(--warn-c)">₹15.2L</span></div>
+        <div class="strow"><span>GST Paid on Expenses</span><span class="stval">₹9.2L</span></div>
+        <div class="strow"><span>Net GST Payable</span><span class="stval" style="color:var(--err-c);font-weight:700">₹6.0L</span></div>
+        <hr>
+        <div class="brow" style="justify-content:flex-end"><button class="btn btn-g btn-sm">Download GST Report</button><button class="btn btn-p btn-sm" onclick="toast('Filing GST return...','inf')">File Return</button></div>
+      </div>
+      <div class="card">
+        <div class="stitle" style="margin-bottom:14px">Compliance Checklist</div>
+        ${[['GST Return (GSTR-1) – May 2024','Filed','ok'],['TDS Returns – Q1 FY25','Filed','ok'],['PF/ESI Contributions – June','Pending','warn'],['PT Challan – June 2024','Pending','warn'],['Annual Audit – FY23-24','Scheduled','info']].map(([item,status,sev])=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bdrl)"><span style="font-size:13px">${item}</span><span class="badge b-${sev}">${status}</span></div>`).join('')}
+      </div>
+    </div>
+  </div>
+</div>`}
+
+// ── REPORTS ────────────────────────────────
+function pReports(){return`
+<div class="phdr">
+  <div><div class="ptitle">Reports</div><div class="psub">Select a period to generate and export reports</div></div>
+</div>
+
+<!-- Date Selection UI -->
+<div class="card" style="max-width:600px;margin:0 auto 24px">
+  <div class="stitle" style="margin-bottom:4px;text-align:center">Select Report Period</div>
+  <div style="font-size:13px;color:var(--t3);text-align:center;margin-bottom:18px">Choose the time range before generating or exporting any report</div>
+  <div class="chip-grp" style="display:flex;gap:8px;justify-content:center;margin-bottom:18px">
+    <button class="chip on" onclick="toggleReportPeriod('yearly',this)">Yearly</button>
+    <button class="chip" onclick="toggleReportPeriod('monthly',this)">Monthly</button>
+    <button class="chip" onclick="toggleReportPeriod('custom',this)">Custom Range</button>
+  </div>
+  <div id="rp-yearly" style="display:flex;justify-content:center;gap:10px">
+    <select class="sel" style="height:36px;min-width:140px"><option>2024–25</option><option>2023–24</option><option>2022–23</option></select>
+  </div>
+  <div id="rp-monthly" style="display:none;justify-content:center;gap:10px">
+    <select class="sel" style="height:36px;min-width:120px"><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select>
+    <select class="sel" style="height:36px;min-width:100px"><option>2024</option><option>2023</option></select>
+  </div>
+  <div id="rp-custom" style="display:none;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center">
+    <div><div class="fl">From</div><input class="fi" type="date" style="width:160px"></div>
+    <div><div class="fl">To</div><input class="fi" type="date" style="width:160px"></div>
+  </div>
+  <div style="display:flex;justify-content:center;margin-top:18px;gap:10px">
+    <button class="btn btn-p" onclick="generateReport()">${I('chart')} Generate Report</button>
+    <button class="btn btn-s" id="exportBtn" style="display:none" onclick="toast('Exporting all reports as PDF...','ok')">${I('dl')} Export All</button>
+  </div>
+</div>
+
+<!-- Report Content (hidden until generated) -->
+<div id="report-content" style="display:none">
+  <div class="tcont">
+    <div class="tbar"><div class="tab on">Attendance</div><div class="tab">Fee Collection</div><div class="tab">Enrollment</div><div class="tab">Transport</div><div class="tab">Requests</div></div>
+    <div class="tpane on">
+      <div class="g2e">
+        <div class="card"><div class="srow"><span class="stitle">Attendance by Class</span><button class="btn btn-g btn-xs btn-sm" onclick="toast('Downloading attendance report','ok')">${I('dl')} Export</button></div>
+          ${[['Nursery A',90],['Nursery B',78],['Playgroup',85],['Junior KG',92],['Senior KG',88]].map(([cls,pct])=>`<div class="prow2"><span class="plbl">${cls}</span><div class="pbar"><div class="pfil" style="width:${pct}%"></div></div><span class="pval">${pct}%</span></div>`).join('')}
+          <hr><div style="font-size:12px;color:var(--t3)">School-wide average: 86.6%</div>
+        </div>
+        <div class="card"><div class="srow"><span class="stitle">Monthly Trend</span><button class="btn btn-g btn-xs btn-sm" onclick="toast('Downloading trend report','ok')">${I('dl')} Export</button></div>
+          ${[['April',91],['May',89],['June',86]].map(([m,pct])=>`<div class="prow2"><span class="plbl">${m} 2024</span><div class="pbar"><div class="pfil" style="width:${pct}%"></div></div><span class="pval">${pct}%</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="tpane"><div class="g2e"><div class="card"><div class="srow"><span class="stitle">Collection by Month</span><button class="btn btn-g btn-xs btn-sm" onclick="toast('Downloading fee report','ok')">${I('dl')} Export</button></div>${[['April 2024',98],['May 2024',100],['June 2024',97]].map(([m,pct])=>`<div class="prow2"><span class="plbl">${m}</span><div class="pbar"><div class="pfil" style="width:${pct}%"></div></div><span class="pval">${pct}%</span></div>`).join('')}<hr><div class="strow"><span>Total collected</span><span class="stval">₹28.4L</span></div><div class="strow" style="border:none"><span>Outstanding</span><span class="stval" style="color:var(--err-c)">₹42K</span></div></div><div class="card"><div class="stitle" style="margin-bottom:12px">Payment Mode Split</div><div class="strow"><span>Online / UPI</span><span class="stval">62%</span></div><div class="strow"><span>Cash</span><span class="stval">28%</span></div><div class="strow" style="border:none"><span>Cheque</span><span class="stval">10%</span></div></div></div></div>
+    <div class="tpane"><div class="g3"><div class="card"><div class="stitle" style="margin-bottom:12px">Enrollment</div><div class="strow"><span>Total enrolled</span><span class="stval">247</span></div><div class="strow"><span>New this term</span><span class="stval">18</span></div><div class="strow"><span>Left</span><span class="stval">2</span></div><div class="strow" style="border:none"><span>Net change</span><span class="stval" style="color:var(--ok-c)">+16</span></div></div><div class="card"><div class="stitle" style="margin-bottom:12px">By Class</div>${[['Nursery A',20],['Nursery B',16],['Playgroup',20],['JKG',15],['SKG',13]].map(([c,n])=>`<div class="strow"><span>${c}</span><span class="stval">${n}</span></div>`).join('')}</div><div class="card"><div class="stitle" style="margin-bottom:12px">Demographics</div><div class="strow"><span>Male students</span><span class="stval">131</span></div><div class="strow"><span>Female students</span><span class="stval">116</span></div><div class="strow"><span>With transport</span><span class="stval">154</span></div><div class="strow" style="border:none"><span>Avg age</span><span class="stval">3.8 yrs</span></div></div></div></div>
+    <div class="tpane"><div class="g2e"><div class="card"><div class="stitle" style="margin-bottom:12px">Transport Summary</div><div class="strow"><span>Students using bus</span><span class="stval">154</span></div><div class="strow"><span>Active routes</span><span class="stval">3</span></div><div class="strow"><span>On-time rate</span><span class="stval">94%</span></div><div class="strow" style="border:none"><span>Incidents</span><span class="stval">1</span></div></div><div class="card"><div class="stitle" style="margin-bottom:12px">Route Performance</div>${[['Route A',97],['Route B',89],['Route C',96]].map(([r,p])=>`<div class="prow2"><span class="plbl">${r}</span><div class="pbar"><div class="pfil" style="width:${p}%"></div></div><span class="pval">${p}%</span></div>`).join('')}</div></div></div>
+    <div class="tpane"><div class="g2e"><div class="card"><div class="stitle" style="margin-bottom:12px">Request Summary</div><div class="strow"><span>Total this period</span><span class="stval">29</span></div><div class="strow"><span>Resolved</span><span class="stval">21</span></div><div class="strow"><span>Pending</span><span class="stval" style="color:var(--warn-c)">8</span></div><div class="strow" style="border:none"><span>Avg. resolution</span><span class="stval">1.2 days</span></div></div><div class="card"><div class="stitle" style="margin-bottom:12px">By Category</div><div class="strow"><span>Leave Requests</span><span class="stval">12</span></div><div class="strow"><span>Complaints</span><span class="stval">6</span></div><div class="strow"><span>Transport Changes</span><span class="stval">5</span></div><div class="strow" style="border:none"><span>Medical Updates</span><span class="stval">4</span></div></div></div></div>
+  </div>
+</div>`}
+
+// ── SETTINGS ───────────────────────────────
+function pSettings(){return`
+<div class="phdr">
+  <div><div class="ptitle">Settings</div><div class="psub">School & system configuration</div></div>
+  <button class="btn btn-p btn-sm" onclick="toast('Settings saved!','ok')">Save Changes</button>
+</div>
+<div class="tcont">
+  <div class="tbar"><div class="tab on">School Info</div><div class="tab">Roles & Permissions</div><div class="tab">Notifications</div><div class="tab">Integrations</div><div class="tab">Security</div></div>
+  <div class="tpane on">
+    <div class="g2e">
+      <div class="card">
+        <div class="stitle" style="margin-bottom:14px">School Information</div>
+        <div class="fg fg2">
+          <div><div class="fl">School Name</div><input class="fi" value="Atlas Preschool"></div>
+          <div><div class="fl">Registration No.</div><input class="fi" value="SCH-2021-KA-004"></div>
+          <div><div class="fl">Phone</div><input class="fi" value="+91 80 1234 5678"></div>
+          <div><div class="fl">Email</div><input class="fi" value="admin@atlas.edu.in"></div>
+        </div>
+        <div style="margin-bottom:10px"><div class="fl">Address</div><textarea class="fta" rows="2">12 Lotus Lane, Indiranagar, Bengaluru 560038</textarea></div>
+        <div class="fg fg3">
+          <div><div class="fl">Academic Year</div><select class="fsel"><option>2024–25</option></select></div>
+          <div><div class="fl">Term Start</div><input class="fi" value="June 2024"></div>
+          <div><div class="fl">Working Days</div><select class="fsel"><option>Mon – Fri</option></select></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stitle" style="margin-bottom:14px">School Branding</div>
+        <div style="width:72px;height:72px;background:#f0f0f0;border-radius:var(--r);display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:24px">🏫</div>
+        <button class="btn btn-s btn-sm" onclick="toast('Upload logo','inf')">Upload Logo</button>
+        <hr>
+        <div class="stitle" style="margin-bottom:10px;font-size:13px">Term Dates</div>
+        <div class="fg fg2">
+          <div><div class="fl">Term 1 End</div><input class="fi" type="date" value="2024-09-30"></div>
+          <div><div class="fl">Term 2 Start</div><input class="fi" type="date" value="2024-10-15"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tpane">
+    <div class="g2e">
+      ${['admin','accounts','teacher'].map(r=>`
+      <div class="card" style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div><div style="font-size:14px;font-weight:700">${r==='admin'?'Administrator':r==='accounts'?'Accounts Manager':'Teacher'}</div><div style="font-size:12px;color:var(--t3);margin-top:3px">${ROLES[r].nav.length} accessible modules</div></div>
+          <button class="btn btn-g btn-xs" onclick="toast('Editing ${r} permissions','inf')">Edit Role</button>
+        </div>
+        ${['Dashboard','Students','Teachers','Classes','Attendance','Feed','Requests','Transport','Fees','Accounts','Reports','Settings'].map(mod=>{
+          const has=ROLES[r].nav.some(n=>n.includes(mod.toLowerCase().split(' ')[0].toLowerCase()));
+          return`<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bdrl);font-size:13px"><span>${mod}</span><div class="tog ${has?'on':''}" onclick="this.classList.toggle('on')"></div></div>`;
+        }).join('')}
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="tpane">
+    <div class="card" style="max-width:560px">
+      <div class="stitle" style="margin-bottom:14px">Notification Preferences</div>
+      ${[['Attendance alerts below 75%',true],['New parent request submitted',true],['Overdue fee digest (daily)',true],['Transport incidents',true],['Weekly summary email',false],['New student enrollment',true],['Feed post pending approval',false]].map(([lbl,on])=>`
+      <div class="srow2"><div><div class="slbl">${lbl}</div></div><div class="tog ${on?'on':''}" onclick="this.classList.toggle('on');toast('Preference updated','ok')"></div></div>`).join('')}
+    </div>
+  </div>
+  <div class="tpane">
+    <div class="card" style="max-width:560px">
+      <div class="stitle" style="margin-bottom:14px">Connected Integrations</div>
+      ${[['📧 Email (SMTP)','smtp.atlas.edu.in','ok','Connected'],['📱 SMS Gateway','Twilio','ok','Connected'],['💳 Payment Gateway','Razorpay','ok','Connected'],['📊 Analytics','Google Analytics','neu','Not Connected'],['📁 Cloud Storage','Google Drive','ok','Connected']].map(([name,detail,sev,status])=>`
+      <div class="srow2"><div><div class="slbl">${name}</div><div style="font-size:12px;color:var(--t3)">${detail}</div></div><span class="badge b-${sev}">${status}</span></div>`).join('')}
+    </div>
+  </div>
+  <div class="tpane">
+    <div class="card" style="max-width:520px">
+      <div class="stitle" style="margin-bottom:14px">Security Settings</div>
+      <div class="srow2"><div><div class="slbl">Session Timeout</div><div style="font-size:12px;color:var(--t3)">Auto-logout after inactivity</div></div><select class="sel"><option>30 minutes</option><option>1 hour</option><option>4 hours</option></select></div>
+      <div class="srow2"><div><div class="slbl">Password Policy</div><div style="font-size:12px;color:var(--t3)">Minimum 8 characters, 1 uppercase, 1 number</div></div><button class="btn btn-g btn-xs" onclick="toast('Password policy settings','inf')">Edit</button></div>
+      <div class="srow2"><div><div class="slbl">Login Activity Log</div><div style="font-size:12px;color:var(--t3)">View all recent logins and devices</div></div><button class="btn btn-g btn-xs" onclick="toast('Viewing login logs...','inf')">View Logs</button></div>
+      <div class="srow2"><div><div class="slbl">Trusted Devices</div><div style="font-size:12px;color:var(--t3)">Manage devices that can access Atlas</div></div><button class="btn btn-g btn-xs" onclick="toast('Managing devices...','inf')">Manage</button></div>
+    </div>
+  </div>
+</div>`}
+
+// ── MY PROFILE ─────────────────────────────
+function pMyProfile(){
+  const r=ROLES[role];
+  return`
+<div class="bc"><a onclick="nav('dashboard')">Dashboard</a> › <span>My Profile</span></div>
+<div class="pbanner">
+  <div class="av av-xl ${r.avCls}">${r.init}</div>
+  <div class="pinfo"><div class="pname2">${r.name}</div><div class="pmeta">${r.email}</div><div class="pbadges">${r.badge}<span class="badge b-ok">Active Account</span></div></div>
+  <div class="brow" style="margin-left:auto"><button class="btn btn-s btn-sm" onclick="nav('account-settings')">Edit Profile</button><button class="btn btn-g btn-sm" onclick="openRoleSwitch()">Switch Role</button></div>
+</div>
+<div class="tcont">
+  <div class="tbar"><div class="tab on">Profile Info</div><div class="tab">Activity Log</div><div class="tab">Permissions</div></div>
+  <div class="tpane on">
+    <div class="g2e">
+      <div class="card"><div class="stitle" style="margin-bottom:14px">Personal Information</div>
+        <div class="fg fg2">
+          <div><div class="fl">Full Name</div><div class="fv">${r.name}</div></div>
+          <div><div class="fl">Role</div><div class="fv">${r.title}</div></div>
+          <div><div class="fl">Email</div><div class="fv">${r.email}</div></div>
+          <div><div class="fl">Phone</div><div class="fv">+91 98765 00000</div></div>
+          <div><div class="fl">Employee ID</div><div class="fv">EMP-2021-001</div></div>
+          <div><div class="fl">Joining Date</div><div class="fv">March 2021</div></div>
+        </div>
+      </div>
+      <div class="card"><div class="stitle" style="margin-bottom:14px">Access Summary</div>
+        <div class="strow"><span>Role</span><span class="stval">${r.label}</span></div>
+        <div class="strow"><span>Modules</span><span class="stval">${r.nav.length} accessible</span></div>
+        <div class="strow"><span>Last Login</span><span class="stval">Today, 8:32 AM</span></div>
+        <div class="strow"><span>Device</span><span class="stval">Chrome / Mac</span></div>
+        <div class="strow" style="border:none"><span>Account Status</span><span class="stval" style="color:var(--ok-c)">Active</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="tpane"><div class="card">
+    <div class="stitle" style="margin-bottom:14px">Recent Activity</div>
+    ${[['Marked attendance – Nursery A','Today, 9:12 AM'],['Approved leave request – Arjun M.','Today, 8:45 AM'],['Published feed post – Annual Day','Yesterday'],['Updated student profile – Riya S.','2 days ago']].map(([a,t])=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bdrl);font-size:13px"><span>${a}</span><span style="color:var(--t3);font-size:12px">${t}</span></div>`).join('')}
+  </div></div>
+  <div class="tpane"><div class="card">
+    <div class="stitle" style="margin-bottom:14px">Your Permissions</div>
+    ${['dashboard','students','teachers','classes','attendance','feed','requests','transport','fees','accounts','reports','settings'].map(mod=>{
+      const has=r.nav.includes(mod);
+      return`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bdrl);font-size:13px"><span style="text-transform:capitalize">${mod}</span><span class="badge ${has?'b-ok':'b-neu'}">${has?'✓ Access':'✗ Restricted'}</span></div>`;
+    }).join('')}
+  </div></div>
+</div>`}
+
+// ── ACCOUNT SETTINGS ───────────────────────
+function pAccSettings(){
+  const r=ROLES[role];
+  return`
+<div class="bc"><a onclick="nav('dashboard')">Dashboard</a> › <span>Account Settings</span></div>
+<div class="ptitle" style="margin-bottom:20px">Account Settings</div>
+<div class="tcont">
+  <div class="tbar"><div class="tab on">Profile</div><div class="tab">Password</div><div class="tab">Notifications</div><div class="tab">Preferences</div></div>
+  <div class="tpane on"><div class="card" style="max-width:580px">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px"><div class="av av-lg ${r.avCls}">${r.init}</div><div><button class="btn btn-s btn-sm" onclick="toast('Photo upload coming soon','inf')">Change Photo</button><div style="font-size:11.5px;color:var(--t3);margin-top:5px">JPG or PNG, max 2MB</div></div></div>
+    <div class="fg fg2">
+      <div><div class="fl">First Name</div><input class="fi" value="${r.name.split(' ')[0]}"></div>
+      <div><div class="fl">Last Name</div><input class="fi" value="${r.name.split(' ').slice(1).join(' ')}"></div>
+      <div><div class="fl">Email</div><input class="fi" value="${r.email}"></div>
+      <div><div class="fl">Phone</div><input class="fi" value="+91 98765 00000"></div>
+    </div>
+    <button class="btn btn-p" onclick="toast('Profile updated!','ok')">Save Profile</button>
+  </div></div>
+  <div class="tpane"><div class="card" style="max-width:480px">
+    <div class="stitle" style="margin-bottom:14px">Change Password</div>
+    <div style="margin-bottom:10px"><div class="fl">Current Password</div><input class="fi" type="password" placeholder="Enter current password"></div>
+    <div style="margin-bottom:10px"><div class="fl">New Password</div><input class="fi" type="password" placeholder="Min 8 characters"></div>
+    <div style="margin-bottom:16px"><div class="fl">Confirm New Password</div><input class="fi" type="password" placeholder="Repeat new password"></div>
+    <button class="btn btn-p" onclick="toast('Password changed!','ok')">Update Password</button>
+  </div></div>
+  <div class="tpane"><div class="card" style="max-width:520px">
+    <div class="stitle" style="margin-bottom:14px">Email Notifications</div>
+    ${[['Login alerts',true],['Request updates',true],['Weekly digest',false],['System announcements',true]].map(([l,on])=>`<div class="srow2"><div class="slbl">${l}</div><div class="tog ${on?'on':''}" onclick="this.classList.toggle('on');toast('Saved','ok')"></div></div>`).join('')}
+  </div></div>
+  <div class="tpane"><div class="card" style="max-width:480px">
+    <div class="stitle" style="margin-bottom:14px">Display Preferences</div>
+    <div class="srow2"><div class="slbl">Language</div><select class="sel"><option>English</option><option>हिंदी</option><option>ಕನ್ನಡ</option></select></div>
+    <div class="srow2"><div class="slbl">Date Format</div><select class="sel"><option>DD/MM/YYYY</option><option>MM/DD/YYYY</option></select></div>
+    <div class="srow2"><div><div class="slbl">Compact Tables</div><div style="font-size:12px;color:var(--t3)">Reduce row height in tables</div></div><div class="tog" onclick="this.classList.toggle('on');toast('View updated','inf')"></div></div>
+    <div style="margin-top:14px"><button class="btn btn-d btn-sm" onclick="toast('Account deletion requires admin approval','err')">Delete Account</button></div>
+  </div></div>
+</div>`}
+
+// ── NOTIFICATIONS PAGE ──────────────────────
+function pNotifications(){return`
+<div class="phdr">
+  <div><div class="ptitle">Notifications</div><div class="psub">${notifs.filter(n=>n.unread).length} unread</div></div>
+  <div class="brow"><button class="btn btn-g btn-sm" onclick="markAllRead()">Mark all read</button><button class="btn btn-d btn-xs" onclick="notifs=[];buildNotifs();nav('notifications');toast('Cleared','inf')">Clear All</button></div>
+</div>
+<div class="card" style="max-width:680px">
+  ${notifs.length===0?`<div class="empty"><div class="empty-icon">🔔</div><div class="empty-title">All caught up!</div><div class="empty-desc">No notifications at this time.</div></div>`:
+  notifs.map(n=>`<div style="display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--bdrl);cursor:pointer;${n.unread?'background:#f8faff':''}" onclick="notifClick(${n.id})"><div style="font-size:22px;flex-shrink:0;width:32px">${n.icon}</div><div style="flex:1"><div style="font-size:13.5px;color:var(--t2);line-height:1.5">${n.text}</div><div style="font-size:12px;color:var(--t4);margin-top:2px">${n.time}</div></div>${n.unread?'<div style="width:8px;height:8px;background:#3a7bff;border-radius:50%;margin-top:5px;flex-shrink:0"></div>':'<span class="badge b-neu" style="font-size:10px">Read</span>'}</div>`).join('')}
+</div>`}
+
+// ── TRANSPORT HELPERS ──────────────────────
+const busData=[
+  {id:1,name:'Bus 1 – Route A',label:'Live GPS – Bus 1, Route A',detail:'Sector 4 → School · 4 stops remaining',driver:'Suresh Kumar',ph:'+91 99001 11223',students:22,eta:'9:00 AM ✓'},
+  {id:2,name:'Bus 2 – Route B',label:'Live GPS – Bus 2, Route B',detail:'HSR Layout → School · DELAYED 10 min',driver:'Ramu Yadav',ph:'+91 98765 44321',students:18,eta:'9:15 AM ⚠'},
+  {id:3,name:'Bus 3 – Route C',label:'Live GPS – Bus 3, Route C',detail:'Koramangala → School · On time',driver:'Anand Pillai',ph:'+91 97654 33210',students:20,eta:'9:02 AM ✓'},
+  {id:4,name:'Bus 4 – Route D',label:'Bus 4 – Route D',detail:'Currently parked at school',driver:'Vikram Naidu',ph:'+91 96543 22109',students:0,eta:'—'},
+];
+function showMapBus(id){const bus=busData.find(b=>b.id===id);if(!bus)return;document.getElementById('busSelect').value=id;switchBusMap(id)}
+function switchBusMap(id){
+  const bus=busData.find(b=>b.id==id);if(!bus)return;
+  document.getElementById('mapLabel').innerHTML=`<div>${bus.label}</div><div style="font-size:11px;margin-top:3px">${bus.detail}</div>`;
+  document.getElementById('busDetail').innerHTML=`<div style="font-size:13px;font-weight:600;margin-bottom:12px">${bus.name} Detail</div><div class="fg fg2" style="margin-bottom:0"><div><div class="fl">Driver</div><div class="fv" style="font-size:13px">${bus.driver}</div></div><div><div class="fl">Phone</div><div class="fv" style="font-size:13px">${bus.ph}</div></div><div><div class="fl">Students on board</div><div class="fv" style="font-size:13px">${bus.students}</div></div><div><div class="fl">ETA at School</div><div class="fv" style="font-size:13px">${bus.eta}</div></div></div><hr><div class="brow"><button class="btn btn-s btn-sm" onclick="toast('Route assignment form','inf')">Assign Route</button><button class="btn btn-s btn-sm" onclick="toast('Viewing trip log','inf')">Trip Log</button><button class="btn btn-p btn-sm" onclick="toast('Message sent to ${bus.driver}','ok')">📱 Message Driver</button></div>`;
+}
+
+// ── REPORTS HELPERS ────────────────────────
+function toggleReportPeriod(type,btn){
+  document.querySelectorAll('#pc .chip-grp .chip').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+  ['rp-yearly','rp-monthly','rp-custom'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none'});
+  const el=document.getElementById('rp-'+type);if(el)el.style.display='flex';
+  document.getElementById('report-content').style.display='none';
+  document.getElementById('exportBtn').style.display='none';
+}
+function generateReport(){
+  document.getElementById('report-content').style.display='block';
+  document.getElementById('exportBtn').style.display='inline-flex';
+  document.getElementById('report-content').scrollIntoView({behavior:'smooth',block:'start'});
+  toast('Report generated successfully!','ok');
+  setTimeout(()=>initTabs(),0);
+}
+
+// ── HANDLE SPECIAL ROUTES ──────────────────
+const origNav=nav;
+function nav(pg){
+  if(pg==='students-archive'){page='students-archive';closeSB();closeAllDrops();buildSB();buildBN();document.getElementById('mc').scrollTop=0;document.getElementById('pc').innerHTML=pStudents(true);setTimeout(()=>{initTabs();initChips()},0);return}
+  if(pg==='teachers-archive'){page='teachers-archive';closeSB();closeAllDrops();buildSB();buildBN();document.getElementById('mc').scrollTop=0;document.getElementById('pc').innerHTML=pTeachers(true);setTimeout(()=>{initTabs();initChips()},0);return}
+  page=pg;closeSB();closeAllDrops();buildSB();buildBN();document.getElementById('mc').scrollTop=0;renderPage(pg);
+}
+
+// ── INIT ───────────────────────────────────
+function init(){buildHeader();buildSB();buildBN();buildNotifs();renderPage('dashboard')}
+init();
+</script>
+</body>
+</html>
